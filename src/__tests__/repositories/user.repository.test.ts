@@ -581,7 +581,7 @@ describe('UserRepository', () => {
 
 
 
-    it('should throw error if actions restricted', () => expect(true).toBeTruthy());
+    it('should throw error if action restricted', () => expect(true).toBeTruthy());
   });
 
 
@@ -591,6 +591,6 @@ describe('UserRepository', () => {
 
 
 
-    it('should throw error if actions restricted', () => expect(true).toBeTruthy());
+    it('should throw error if action restricted', () => expect(true).toBeTruthy());
   });
 });

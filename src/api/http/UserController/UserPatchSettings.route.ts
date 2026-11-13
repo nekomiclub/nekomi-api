@@ -2,7 +2,7 @@ import z from 'zod';
 
 import { ROLE_PERMISSION_ENUM } from '~/domain/role.schema.js';
 import { asUserId } from '~/interfaces/BrandedIds.js';
-import { UserRepositoryClass } from '~/repositories/UserRepository.js';
+import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
@@ -128,7 +128,6 @@ const endpoint = HandleRequest(async (req, res) => {
     const { anime_id, dubber_id, episode, progress, viewtime } = edit_view_progress;
 
     repo.setViewProgress({ anime_id, dubber_id, episode, progress });
-    repo.increaseTotalViewtime(viewtime);
 
     diff.push(`View progress for "${anime_id}" updated`);
   }
@@ -155,7 +154,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
 
-  await repo.save();
+  await repo._save();
 
   return res.status(200).json(SendResponse({
     ok: true,

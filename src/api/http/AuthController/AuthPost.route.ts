@@ -3,7 +3,7 @@ import z from 'zod';
 
 import { isDevelopment, isTesting } from '~/conf.js';
 import { USER_RESTRICTION_ENUM, UserMinifiedSchema, UserSessionSchema } from '~/domain/user.schema.js';
-import UserRepository, { UserRepositoryClass } from '~/repositories/UserRepository.js';
+import UserRepository, { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { AUTH_METHOD } from '~/schemas/auth.schema.js';
 import DTS from '~/services/DataTransferService.js';
 import { ErrorConstructor, NekoError } from '~/services/ExceptionService.js';
@@ -95,21 +95,20 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
 
-  let user = await UserRepository.safeGetOne({ email });
+  let user = await UserRepository.findOne({ email });
 
   // Create new user if not found
   if (!user) {
     isUserNew = true;
 
     const repo = new UserRepositoryClass();
-    await repo.create();
 
-    await repo.setUsername(email.split('@')[0].toLowerCase(), { provided: true });
-    await repo.setEmail(email);
+    await repo.insertOne({
+      email,
+      username: email.split('@')[0].toLowerCase().replace(/\s|-/, '_'),
+    });
 
-    await repo.save();
-
-    user = repo.document!;
+    user = repo.document;
   }
 
   // Prevent banned users from authorizing
@@ -120,7 +119,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
   const { token: sessionToken, session: sessionData } = await session.open({ is_limited: !isUserNew });
 
-  await session.save();
+  await session._save();
 
   await setSessionCookie(sessionToken, res);
 

@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { UserRepositoryClass } from '~/repositories/UserRepository.js';
+import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { registry } from '~/services/openapi/registry.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 

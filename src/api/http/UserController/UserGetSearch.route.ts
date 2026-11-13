@@ -1,21 +1,18 @@
 import z from 'zod';
 
-import UserEntity, { UserEntitySearchResult, UserSearchResultSchema } from '~/domain/user.schema.js';
-import { UserRepositoryClass } from '~/repositories/UserRepository.js';
-import DTS from '~/services/DataTransferService.js';
+import { UserSearchResultSchema } from '~/domain/user.schema.js';
+import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
-import { RequestSearch, SearchServiceQueryParamsSchema, UserSearch } from '~/services/SearchService.js';
+import { SearchServiceQueryParamsSchema } from '~/services/SearchService.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { PaginationSchema } from '~/utils/pagination.js';
 
 
 
 const RequestQuerySchema = SearchServiceQueryParamsSchema;
 
 const ResponseSchema = CreateResponseSchema(z.object({
-  results: UserSearchResultSchema.array(),
-  pagination: PaginationSchema.optional(),
+  results: UserSearchResultSchema.array()
 }));
 
 
@@ -47,9 +44,6 @@ registry.registerPath({
  */
 const endpoint = HandleRequest(async (req, res) => {
   const repo = new UserRepositoryClass();
-  const { results: searches, pagination } = await RequestSearch<UserEntity>(req, repo, UserSearch);
-
-  const results: UserEntitySearchResult[] = searches.map(result => DTS.toUserMinified(result));
 
 
 
@@ -57,8 +51,7 @@ const endpoint = HandleRequest(async (req, res) => {
     ok: true,
     message: 'Users searched',
     data: {
-      results,
-      pagination
+      results: [],
     }
   }, ResponseSchema));
 });

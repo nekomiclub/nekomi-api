@@ -3,7 +3,7 @@ import z from 'zod';
 import { TeamEntityMemberExtended, TeamEntityPublic, TeamMemberExtendedSchema, TeamPublicSchema, TeamSchema } from '~/domain/team.schema.js';
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
 import { TeamRepositoryClass } from '~/repositories/team.repository.js';
-import UserRepository from '~/repositories/UserRepository.js';
+import UserRepository from '~/repositories/user.repository.js';
 import DTS from '~/services/DataTransferService.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAPIValid } from '~/utils/auth-utils.js';
@@ -75,7 +75,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
   if (is_extended && isEligible(`is_extended`, await checkAPIKey(req, isAPIKeyValid))) {
-    const users = await UserRepository.getMany({ id: { $in: repo.document.members.map(el => el.id) } });
+    const users = await UserRepository.find({ id: { $in: repo.document.members.map(el => el.id) } });
 
     team_members = users.map(user => {
       const refinedUser = DTS.toUserMinified(user);

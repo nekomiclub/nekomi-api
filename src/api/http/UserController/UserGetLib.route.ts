@@ -3,7 +3,7 @@ import z from 'zod';
 import { AnimeMinifiedSchema, IAnimeMinified } from '~/domain/anime.schema.js';
 import { UserLibSchema, UserMinifiedSchema } from '~/domain/user.schema.js';
 import AnimeRepository from '~/repositories/AnimeRepository.js';
-import { UserRepositoryClass } from '~/repositories/UserRepository.js';
+import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import DTS from '~/services/DataTransferService.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import { Middleware } from '~/services/MiddlewareService.js';
@@ -58,7 +58,7 @@ const endpoint = HandleRequest(async (req, res) => {
   const { libId, qr: query } = RequestParamsSchema.parse(req.params);
 
   const repo = new UserRepositoryClass();
-  await repo.init(query);
+  await repo.init({ $or: [{ id: query }, { username: query }] });
 
   const lib = repo.document?.libs.find(el => el.id === libId);
   if (!lib) throw new NekoError(`sys:not_found`, `User lib "${libId}" is not found`);

@@ -3,7 +3,7 @@ import ms from 'ms';
 import conf, { isDevelopment } from '~/conf.js';
 import UserEntity, { UserEntitySession } from '~/domain/user.schema.js';
 import { asUserSessionId, ISODateString, UserSessionId } from '~/interfaces/BrandedIds.js';
-import { UserModel } from '~/repositories/UserRepository.js';
+import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { SessionTokenSchema, SessionTokenType } from '~/schemas/auth.schema.js';
 import { createNanoId, createUserSessionId } from '~/utils/create-id.js';
 import { calcISO, getUTC } from '~/utils/utils.js';
@@ -34,7 +34,7 @@ const REVALIDATE_TIMEOUT_MS = ms('30sec');
 
 
 
-export default class SessionService extends UserModel {
+export default class SessionService extends UserRepositoryClass {
   revalidatedAt: ISODateString | undefined;
 
 
@@ -65,12 +65,11 @@ export default class SessionService extends UserModel {
       session_id: sessionId,
     });
 
-    this._diff.push(`New session has been opened. [sessionId: ${sessionId}]`);
+    if (isDevelopment) Logger.verbose(`[${this.RepositoryName}]: New session has been opened. [userId=${this._doc.id};sessionId: ${sessionId}]`);
 
     this._doc.sessions.push(session);
-    this._doc.markModified('sessions');
 
-    await this.save();
+    await this._save();
 
     return { token, session };
   }
@@ -97,12 +96,10 @@ export default class SessionService extends UserModel {
     if (getUTC(newExpires).timestamp > getUTC(session.expires_at).timestamp) {
       session.expires_at = newExpires;
 
-      this._doc.markModified(`sessions`);
-
-      this._diff.push(`Session continued till ${newExpires}`);
+      if (isDevelopment) Logger.verbose(`[${this.RepositoryName}]: Session continued. [userId=${this._doc.id};till=${newExpires}]`);
     }
 
-    await this.save();
+    await this._save();
 
 
 
@@ -132,9 +129,8 @@ export default class SessionService extends UserModel {
     if (targetId !== currentId && currentSession.is_limited) throw new NekoError('auth:session_limited');
 
     this._doc.sessions = this._doc.sessions.filter(el => el.id !== targetId);
-    this._doc.markModified('sessions');
 
-    this._diff.push(`Session logged out. [targetId: ${targetId}; currentId: ${currentId}]`);
+    if (isDevelopment) Logger.verbose(`[${this.RepositoryName}]: Session logged out. [targetId=${targetId};currentId=${currentId}]`);
   }
 
 
@@ -178,9 +174,8 @@ export default class SessionService extends UserModel {
     });
 
     this._doc.sessions = sessions;
-    this._doc.markModified('sessions');
 
-    this._diff.push(`Sessions revalidated`);
+    if (isDevelopment) Logger.verbose(`[${this.RepositoryName}]: Sessions revalidated. [userId=${this._doc.id}]`);
 
     this.revalidatedAt = getUTC().ISO;
   }

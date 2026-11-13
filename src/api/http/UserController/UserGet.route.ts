@@ -4,7 +4,7 @@ import { ROLE_PERMISSION_ENUM } from '~/domain/role.schema.js';
 import { USER_RESTRICTION_ENUM, UserEntityPublic, UserLibSchema, UserPublicSchema, UserViewProgressSchema } from '~/domain/user.schema.js';
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
 import RoleRepository from '~/repositories/role.repository.js';
-import { UserRepositoryClass } from '~/repositories/UserRepository.js';
+import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import MiddlewareService from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAccountOwner, isRequesterAdmin, isRequesterAPIValid } from '~/utils/auth-utils.js';
@@ -124,7 +124,7 @@ const endpoint = HandleRequest(async (req, res) => {
     const { user } = await new MiddlewareService().checkAccess(getAuthorizationToken(req));
 
     await repo.init({ id: user.id });
-  } else await repo.init(query);
+  } else await repo.init({ $or: [{ id: query }, { username: query }] });
 
 
 
