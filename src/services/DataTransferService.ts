@@ -5,7 +5,7 @@ import conf from '~/conf.js';
 import { AnimeDescribedGenres, AnimeDescribedRatings, AnimeNamedRecordSchema } from '~/data/AnimePrimitives.js';
 import IAnime, { AnimeExtendedSchema, AnimeMinifiedSchema, AnimeSearchResultSchema, IAnimeExtended, IAnimeMinified, IAnimePosterNode, IAnimeScreenshotNode, IAnimeSearchResult } from '~/domain/anime.schema.js';
 import TeamEntity, { TeamEntityMinified, TeamEntitySearchResult, TeamMinifiedSchema, TeamSearchResultSchema } from '~/domain/team.schema.js';
-import IUser, { IUserMinified, IUserSearchResult, UserMinifiedSchema, UserSearchResultSchema } from '~/domain/user.schema.js';
+import UserEntity, { UserEntityMinified, UserEntitySearchResult, UserMinifiedSchema, UserSearchResultSchema } from '~/domain/user.schema.js';
 import { asCDNString } from '~/interfaces/BrandedIds.js';
 
 
@@ -178,8 +178,8 @@ class DTSClass {
 
 
 
-  user(object: HydratedDocument<IUser> | IUser, exposed?: boolean): IUser {
-    const keys: (keyof IUser)[] = [
+  user(object: HydratedDocument<UserEntity> | UserEntity, exposed?: boolean): UserEntity {
+    const keys: (keyof UserEntity)[] = [
       'roles',
       'libs',
       'view_progress',
@@ -200,13 +200,13 @@ class DTSClass {
 
 
 
-  toUserMinified(payload: IUser): IUserMinified {
+  toUserMinified(payload: UserEntity): UserEntityMinified {
     return UserMinifiedSchema.parse(payload);
   }
 
 
 
-  toUserSearchResult(payload: IUser): IUserSearchResult {
+  toUserSearchResult(payload: UserEntity): UserEntitySearchResult {
     return UserSearchResultSchema.parse(payload);
   }
 }

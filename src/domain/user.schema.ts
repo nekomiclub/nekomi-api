@@ -1,3 +1,4 @@
+import ms from 'ms';
 import z from 'zod';
 
 /* --------------------- */
@@ -76,11 +77,17 @@ export const UserSchema = z.object({
   libs: UserLibSchema.array(),
   restrictions: USER_RESTRICTION_ENUM.array(),
   sessions: UserSessionSchema.array(),
+
+  /** @deprecated */
   subscriptions: z.string().array(),
 
   total_viewtime: z.number(),
   view_progress: UserViewProgressSchema.array(),
+
+  /** @deprecated till rework */
   telegram_id: z.number().nullable(),
+
+  /** @deprecated till rework */
   dubber_team_member: z.string().nullable(),
 
   username_changed_at: z.string(),
@@ -116,23 +123,53 @@ export const UserMinifiedSchema = UserSchema.pick({
 export const UserSearchResultSchema = UserMinifiedSchema.openapi('UserSearchResult');
 
 /* --------------------- */
+/* Repository schemas    */
+/* --------------------- */
+
+const l = {
+  USERNAME_MIN_LENGTH: 6,
+  USERNAME_MAX_LENGTH: 32,
+
+  EMAIL_MAX_LENGTH: 64,
+
+  INCREASE_VIEWTIME_MAX_SECONDS: ms('2hour') / 1000,
+};
+
+export const UserValidators = {
+  limits: l,
+
+  username: z.string().min(l.USERNAME_MIN_LENGTH).max(l.USERNAME_MAX_LENGTH).regex(/^[a-z0-9_.]+$/, 'Username can only contain letters, numbers and underscores'),
+  email: z.email().nonempty().max(l.USERNAME_MAX_LENGTH)
+};
+
+export const CreateUserSchema = z.object({
+  username: UserValidators.username,
+  email: UserValidators.email,
+
+  avatar: z.url().optional(),
+  cover: z.url().optional(),
+});
+
+/* --------------------- */
 /* Inferred types        */
 /* --------------------- */
 
 export type USER_RESTRICTION_ENUM = z.infer<typeof USER_RESTRICTION_ENUM>
 export type USER_LIB_TYPE_ENUM = z.infer<typeof USER_LIB_TYPE_ENUM>
 
-export type IUserSession = z.infer<typeof UserSessionSchema>
+export type UserEntitySession = z.infer<typeof UserSessionSchema>
 
-export type IUserLib = z.infer<typeof UserLibSchema>
+export type UserEntityLib = z.infer<typeof UserLibSchema>
 
-export type IUserViewProgress = z.infer<typeof UserViewProgressSchema>
+export type UserEntityViewProgress = z.infer<typeof UserViewProgressSchema>
 
-export type IUser = z.infer<typeof UserSchema>
-export type IUserPublic = z.infer<typeof UserPublicSchema>
-export type IUserMinified = z.infer<typeof UserMinifiedSchema>
-export type IUserSearchResult = z.infer<typeof UserSearchResultSchema>
+export type UserEntity = z.infer<typeof UserSchema>
+export type UserEntityPublic = z.infer<typeof UserPublicSchema>
+export type UserEntityMinified = z.infer<typeof UserMinifiedSchema>
+export type UserEntitySearchResult = z.infer<typeof UserSearchResultSchema>
+
+export type ICreateUserEntity = z.infer<typeof CreateUserSchema>
 
 
 
-export default IUser;
+export default UserEntity;

@@ -17,6 +17,7 @@ vi.mock('~/repositories/AnimeRepository.js', () => ({
 import { ZodError } from 'zod';
 
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
+import { animeExists } from '~/__tests__/_helpers/repos.js';
 import { ICreateFeedEntitySchema } from '~/domain/feed.schema.js';
 import AnimeRepository from '~/repositories/AnimeRepository.js';
 import FeedRepository from '~/repositories/feed.repository.js';
@@ -35,9 +36,6 @@ const makeInput = (overrides: Partial<ICreateFeedEntitySchema> = {}): ICreateFee
   video_url: 'https://example.com',
   ...overrides,
 }) satisfies ICreateFeedEntitySchema;
-
-const animeExists = () => vi.mocked(AnimeRepository.safeGetOne).mockResolvedValue({} as never);
-const animeMissing = () => vi.mocked(AnimeRepository.safeGetOne).mockResolvedValue(null as never);
 
 beforeEach(clearDb);
 afterAll(stopMongo);

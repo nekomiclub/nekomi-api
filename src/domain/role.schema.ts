@@ -24,8 +24,8 @@ export const RoleSchema = z.object({
 /* Repository schemas    */
 /* --------------------- */
 
-export const CreateRoleSchema = RoleSchema.pick({
-  name: true
+export const CreateRoleSchema = z.object({
+  name: z.string().nonempty()
 });
 
 /* --------------------- */

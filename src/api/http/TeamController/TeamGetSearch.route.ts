@@ -5,15 +5,13 @@ import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
 import { SearchServiceQueryParamsSchema } from '~/services/SearchService.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { PaginationSchema } from '~/utils/pagination.js';
 
 
 
 const RequestQuerySchema = SearchServiceQueryParamsSchema;
 
 const ResponseSchema = CreateResponseSchema(z.object({
-  results: TeamSearchResultSchema.array(),
-  pagination: PaginationSchema.optional()
+  results: TeamSearchResultSchema.array()
 }));
 
 
@@ -21,7 +19,7 @@ const ResponseSchema = CreateResponseSchema(z.object({
 registry.registerPath({
   method: 'get',
   path: '/team/search',
-  summary: '[DISABLED TILL REWORK] Search teams',
+  summary: 'Search teams',
   tags: ['Team Router'],
   request: {
     query: RequestQuerySchema
@@ -41,15 +39,15 @@ registry.registerPath({
 
 
 const endpoint = HandleRequest(async (req, res) => {
+  const { q } = RequestQuerySchema.parse(req.query);
+
+
+
   return res.status(200).json(SendResponse({
     ok: true,
     message: 'Teams searched',
     data: {
       results: [],
-      pagination: {
-        limit: -1,
-        page: -1
-      }
     }
   }, ResponseSchema));
 });

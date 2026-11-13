@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import IUser, { IUserSearchResult, UserSearchResultSchema } from '~/domain/user.schema.js';
+import UserEntity, { UserEntitySearchResult, UserSearchResultSchema } from '~/domain/user.schema.js';
 import { UserRepositoryClass } from '~/repositories/UserRepository.js';
 import DTS from '~/services/DataTransferService.js';
 import { Middleware } from '~/services/MiddlewareService.js';
@@ -47,9 +47,9 @@ registry.registerPath({
  */
 const endpoint = HandleRequest(async (req, res) => {
   const repo = new UserRepositoryClass();
-  const { results: searches, pagination } = await RequestSearch<IUser>(req, repo, UserSearch);
+  const { results: searches, pagination } = await RequestSearch<UserEntity>(req, repo, UserSearch);
 
-  const results: IUserSearchResult[] = searches.map(result => DTS.toUserMinified(result));
+  const results: UserEntitySearchResult[] = searches.map(result => DTS.toUserMinified(result));
 
 
 

@@ -1,7 +1,7 @@
 import z from 'zod';
 
 import { ROLE_PERMISSION_ENUM } from '~/domain/role.schema.js';
-import { IUserPublic, USER_RESTRICTION_ENUM, UserLibSchema, UserPublicSchema, UserViewProgressSchema } from '~/domain/user.schema.js';
+import { USER_RESTRICTION_ENUM, UserEntityPublic, UserLibSchema, UserPublicSchema, UserViewProgressSchema } from '~/domain/user.schema.js';
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import { UserRepositoryClass } from '~/repositories/UserRepository.js';
@@ -128,7 +128,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
 
-  let user: IUserPublic | undefined;
+  let user: UserEntityPublic | undefined;
   let user_extended: z.infer<typeof UserExtendedSchema> | undefined;
   let user_permissions: z.infer<typeof UserPermissionsSchema> | undefined;
   let user_email: string | undefined;

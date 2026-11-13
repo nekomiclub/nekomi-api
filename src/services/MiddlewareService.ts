@@ -1,5 +1,5 @@
 import { ROLE_PERMISSION_ENUM } from '~/domain/role.schema.js';
-import IUser from '~/domain/user.schema.js';
+import UserEntity from '~/domain/user.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import { SessionTokenSchema, SessionTokenType } from '~/schemas/auth.schema.js';
 import env from '~/utils/env.js';
@@ -17,7 +17,7 @@ export type MiddlewareType = keyof MiddlewareService;
 
 
 interface ICheckAccess {
-  user: IUser
+  user: UserEntity
   sessionId: string
 
   /** Will be null if required permissions are not specified */

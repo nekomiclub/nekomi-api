@@ -17,8 +17,8 @@ type RepositoryType = RoleEntity // Repository object interface
 
 
 
-const schema = RoleSchema; // General data schema
-const collection = Mongo.collection('roles', schema); // Mongo collection
+const _schema = RoleSchema; // General data schema
+const _collection = Mongo.collection('roles', _schema); // Mongo collection
 
 
 
@@ -29,7 +29,7 @@ export class RoleRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
   constructor(
     emit = true
-  ) { super(collection, schema, emit); }
+  ) { super(_collection, _schema, emit); }
 
 
 

@@ -1,12 +1,12 @@
 import express from 'express';
 
-import IUser, { IUserLib } from '~/domain/user.schema.js';
+import UserEntity, { UserEntityLib } from '~/domain/user.schema.js';
 import { isRequesterAccountOwner, isRequesterAdmin } from '~/utils/auth-utils.js';
 
 
 
 /** @deprecated rework somehow */
-async function parseUserLibs(req: express.Request, user: IUser): Promise<IUserLib[]> {
+async function parseUserLibs(req: express.Request, user: UserEntity): Promise<UserEntityLib[]> {
   let showPrivate = false;
 
   try {

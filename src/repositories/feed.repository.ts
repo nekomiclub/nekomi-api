@@ -14,8 +14,8 @@ type RepositoryType = FeedEntity // Repository object interface
 
 
 
-const schema = FeedSchema; // General data schema
-const collection = Mongo.collection('feeds', schema); // Mongo collection
+const _schema = FeedSchema; // General data schema
+const _collection = Mongo.collection('feeds', _schema); // Mongo collection
 
 
 
@@ -26,7 +26,7 @@ export class FeedRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
   constructor(
     emit = true
-  ) { super(collection, schema, emit); }
+  ) { super(_collection, _schema, emit); }
 
 
 

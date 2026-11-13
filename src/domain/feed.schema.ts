@@ -20,9 +20,9 @@ export const FeedHydratedSchema = z.object({
   title: z.string(),
   synopsys: z.string().nullish(),
 
-  poster: z.string(),
-  cover: z.string(),
-  video: z.string().nullish(),
+  poster: z.url(),
+  cover: z.url(),
+  video: z.url(),
 }).openapi('FeedHydrated');
 
 /* --------------------- */

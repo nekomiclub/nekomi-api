@@ -1,8 +1,8 @@
 import ms from 'ms';
 
 import conf, { isDevelopment } from '~/conf.js';
-import IUser, { IUserSession } from '~/domain/user.schema.js';
-import { asUserSessionId,ISODateString, UserSessionId } from '~/interfaces/BrandedIds.js';
+import UserEntity, { UserEntitySession } from '~/domain/user.schema.js';
+import { asUserSessionId, ISODateString, UserSessionId } from '~/interfaces/BrandedIds.js';
 import { UserModel } from '~/repositories/UserRepository.js';
 import { SessionTokenSchema, SessionTokenType } from '~/schemas/auth.schema.js';
 import { createNanoId, createUserSessionId } from '~/utils/create-id.js';
@@ -20,11 +20,11 @@ interface IOpenSessionProps {
 
 interface IOpenSession {
   token: string
-  session: IUserSession
+  session: UserEntitySession
 }
 
 interface IParseSession {
-  user: IUser
+  user: UserEntity
   sessionId: UserSessionId
 }
 
@@ -52,7 +52,7 @@ export default class SessionService extends UserModel {
 
     const sessionId = createUserSessionId();
 
-    const session: IUserSession = {
+    const session: UserEntitySession = {
       id: sessionId,
       is_limited: props?.is_limited ?? true,
       expires_at: getUTC(getUTC().timestamp + conf.variables.SESSION_LIFETIME_MS).ISO,
@@ -150,7 +150,7 @@ export default class SessionService extends UserModel {
     // Debounce revalidations
     if (this.revalidatedAt && calcISO(this.revalidatedAt, REVALIDATE_TIMEOUT_MS) > getUTC().timestamp) return;
 
-    const sessions: IUserSession[] = [];
+    const sessions: UserEntitySession[] = [];
 
     this.document?.sessions.forEach(el => {
       // Delete session if it has expired

@@ -1,10 +1,9 @@
 
 import { nanoid } from 'nanoid';
 import { transliterate } from 'transliteration';
-import z from 'zod';
 
 import conf from '~/conf.js';
-import TeamEntity, { CreateTeamSchema, ICreateTeamEntity, TeamSchema } from '~/domain/team.schema.js';
+import TeamEntity, { CreateTeamSchema, ICreateTeamEntity, TeamSchema, TeamValidators } from '~/domain/team.schema.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
 import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
@@ -21,24 +20,8 @@ type RepositoryType = TeamEntity // Repository object interface
 
 
 
-const schema = TeamSchema; // General data schema
-const collection = Mongo.collection('teams', schema); // Mongo collection
-
-
-
-const l = {
-  NAME_MAX_LENGTH: 40,
-  ABOUT_TEXT_MAX_LENGTH: 5000,
-  LINK_MAX_LENGTH: 128
-};
-
-export const TeamRepositoryValidators = {
-  limits: l,
-
-  name: z.string().nonempty().max(l.NAME_MAX_LENGTH),
-  about_text: z.string().max(l.ABOUT_TEXT_MAX_LENGTH).nullable(),
-  link: z.url().max(l.LINK_MAX_LENGTH).optional()
-};
+const _schema = TeamSchema; // General data schema
+const _collection = Mongo.collection('teams', _schema); // Mongo collection
 
 
 
@@ -49,7 +32,7 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
   constructor(
     emit = true
-  ) { super(collection, schema, emit); }
+  ) { super(_collection, _schema, emit); }
 
 
 
@@ -58,20 +41,14 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     const parsed = CreateTeamSchema.parse(input) as ICreateTeamEntity;
 
     // === Validate input
-    parsed.name = TeamRepositoryValidators.name.parse(input.name);
-    parsed.about = TeamRepositoryValidators.about_text.optional().parse(input.about) ?? undefined;
-    parsed.avatar = TeamRepositoryValidators.link.optional().parse(input.avatar);
-    parsed.cover = TeamRepositoryValidators.link.optional().parse(input.cover);
-    parsed.socials = z.record(z.string(), z.url()).optional().parse(input.socials);
-    parsed.support = z.record(z.string(), z.url()).optional().parse(input.support);
-
-    const id = createId();
     let slug = createSlug(transliterate(parsed.name));
 
     const sameSlugDocument = await this.safeFindOneBySlug(slug);
     if (sameSlugDocument) slug = `${slug}-${nanoid(6)}`;
 
     // === Insert document
+    const id = createId();
+
     const body: RepositoryType = {
       id,
       slug,
@@ -113,7 +90,7 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     if (name === this._doc.name) return;
 
     // Validate input
-    name = TeamRepositoryValidators.name.parse(name);
+    name = TeamValidators.name.parse(name);
 
     let slug = createSlug(transliterate(name));
 
@@ -134,7 +111,7 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     if (about === this._doc.about) return;
 
     // Validate input
-    about = TeamRepositoryValidators.about_text.parse(about);
+    about = TeamValidators.about_text.parse(about);
 
     // Assert about to null if it has no length
     if (about?.length === 0) about = null;
@@ -152,7 +129,7 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     if (this._doc.socials[key] === value) return;
 
     // Validate input
-    value = TeamRepositoryValidators.link.parse(value);
+    value = TeamValidators.link.parse(value);
 
     // TODO: Add domain validation
 
@@ -169,7 +146,7 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     if (this._doc.support[key] === value) return;
 
     // Validate input
-    value = TeamRepositoryValidators.link.parse(value);
+    value = TeamValidators.link.parse(value);
 
     // TODO: Add domain validation
 

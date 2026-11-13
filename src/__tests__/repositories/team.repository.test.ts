@@ -14,8 +14,8 @@ vi.mock('~/services/MongoDB.service.js', async () => {
 
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
 import conf from '~/conf.js';
-import TeamEntity, { ICreateTeamEntity } from '~/domain/team.schema.js';
-import TeamRepository, { TeamRepositoryClass, TeamRepositoryValidators } from '~/repositories/team.repository.js';
+import TeamEntity, { ICreateTeamEntity, TeamValidators } from '~/domain/team.schema.js';
+import TeamRepository, { TeamRepositoryClass } from '~/repositories/team.repository.js';
 import { getUTC } from '~/utils/utils.js';
 
 // ---------------------------------------------------------------------------
@@ -219,7 +219,7 @@ describe('TeamRepository', () => {
       )).rejects.toThrow(ZodError);
 
       // Invalid schema
-      await expect(repo.setName('a'.repeat(TeamRepositoryValidators.limits.NAME_MAX_LENGTH + 1)))
+      await expect(repo.setName('a'.repeat(TeamValidators.limits.NAME_MAX_LENGTH + 1)))
         .rejects.toThrow(ZodError);
     });
   });
@@ -263,7 +263,7 @@ describe('TeamRepository', () => {
       )).toThrow(ZodError);
 
       // Invalid schema
-      expect(() => repo.setAbout('a'.repeat(TeamRepositoryValidators.limits.ABOUT_TEXT_MAX_LENGTH + 1)))
+      expect(() => repo.setAbout('a'.repeat(TeamValidators.limits.ABOUT_TEXT_MAX_LENGTH + 1)))
         .toThrow(ZodError);
     });
   });
@@ -299,7 +299,7 @@ describe('TeamRepository', () => {
       )).toThrow(ZodError);
 
       // Invalid schema
-      expect(() => repo.setSocialLink('instagram', 'a'.repeat(TeamRepositoryValidators.limits.LINK_MAX_LENGTH + 1)))
+      expect(() => repo.setSocialLink('instagram', 'a'.repeat(TeamValidators.limits.LINK_MAX_LENGTH + 1)))
         .toThrow(ZodError);
 
       // TODO: Add invalid domain check (set instagram but url target to youtube)
@@ -337,7 +337,7 @@ describe('TeamRepository', () => {
       )).toThrow(ZodError);
 
       // Invalid schema
-      expect(() => repo.setSupportLink('diaka', 'a'.repeat(TeamRepositoryValidators.limits.LINK_MAX_LENGTH + 1)))
+      expect(() => repo.setSupportLink('diaka', 'a'.repeat(TeamValidators.limits.LINK_MAX_LENGTH + 1)))
         .toThrow(ZodError);
 
       // TODO: Add invalid domain check (set diaka but url target to youtube)

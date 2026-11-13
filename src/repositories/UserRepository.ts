@@ -2,7 +2,7 @@ import mongoose, { Schema } from 'mongoose';
 
 import { NekomiUploadService } from '~/api/external/nekomi-upload-service.js';
 import conf, { isTesting } from '~/conf.js';
-import IUser, { IUserViewProgress, USER_LIB_TYPE_ENUM, USER_RESTRICTION_ENUM } from '~/domain/user.schema.js';
+import UserEntity, { USER_LIB_TYPE_ENUM, USER_RESTRICTION_ENUM, UserEntityViewProgress } from '~/domain/user.schema.js';
 import { AnimeId, asUserId, CDNString, UserLibId } from '~/interfaces/BrandedIds.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
 import { RepositoryQueriesType } from '~/interfaces/types.js';
@@ -20,7 +20,7 @@ import UnifiedRepositoryClass, { UnifiedModelClass } from './UnifiedRepository.j
 
 
 /** Repository type. Reffers to the model interface */
-type RepositoryType = IUser;
+type RepositoryType = UserEntity;
 
 const queries = (query: string): RepositoryQueriesType<RepositoryType> => {
   return { $or: [{ id: query }, { username: query }] };
@@ -88,7 +88,7 @@ interface IUploadCoverProps {
 
 interface IUploadACProps {
   type: NUS_UPLOAD_TYPE
-  key: keyof Pick<IUser, 'avatar' | 'cover'>
+  key: keyof Pick<UserEntity, 'avatar' | 'cover'>
   defaultUrl: string
 }
 
@@ -361,7 +361,7 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
    * 
    * @testing
    */
-  setViewProgress({ anime_id, dubber_id, episode, progress }: Omit<IUserViewProgress, 'updated_at'>) {
+  setViewProgress({ anime_id, dubber_id, episode, progress }: Omit<UserEntityViewProgress, 'updated_at'>) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     const node = this._doc.view_progress.find(el => el.anime_id === anime_id);

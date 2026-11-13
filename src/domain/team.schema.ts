@@ -99,11 +99,26 @@ export const TeamSearchResultSchema = TeamMinifiedSchema.extend({
 /* Repository schemas    */
 /* --------------------- */
 
+const l = {
+  NAME_MAX_LENGTH: 40,
+  ABOUT_TEXT_MAX_LENGTH: 5000,
+  LINK_MAX_LENGTH: 128
+};
+
+export const TeamValidators = {
+  limits: l,
+
+  name: z.string().nonempty().max(l.NAME_MAX_LENGTH),
+  about_text: z.string().max(l.ABOUT_TEXT_MAX_LENGTH).nullable(),
+  link: z.url().max(l.LINK_MAX_LENGTH).optional()
+};
+
 export const CreateTeamSchema = z.object({
-  name: z.string(),
-  about: z.string().optional(),
-  avatar: z.url().optional(),
-  cover: z.url().optional(),
+  name: TeamValidators.name,
+
+  about: TeamValidators.about_text.optional(),
+  avatar: TeamValidators.link.optional(),
+  cover: TeamValidators.link.optional(),
   socials: TeamSchema.shape.socials.optional(),
   support: TeamSchema.shape.support.optional(),
 });

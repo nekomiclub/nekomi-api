@@ -1,4 +1,4 @@
-import { Collection, DeleteResult, Filter, InsertManyResult, InsertOneResult, OptionalUnlessRequiredId, Sort, UpdateResult, WithId } from 'mongodb';
+import { Collection, DeleteResult, Document, Filter, InsertManyResult, InsertOneResult, OptionalUnlessRequiredId, Sort, UpdateResult, WithId } from 'mongodb';
 import { ZodObject } from 'zod';
 
 import DTS from '~/services/DataTransferService.js';
@@ -165,6 +165,15 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
     const parsed = this.schema.parse(input) as RepositoryType;
 
     return await this.collection.replaceOne(filter, parsed);
+  }
+
+
+
+  /** MongoDB aggregate */
+  async _aggregate(pipeline: Document[]): Promise<RepositoryType[]> {
+    const documents = await this.collection.aggregate(pipeline).toArray();
+
+    return documents.map(el => DTS.parse(this.schema.parse(el)));
   }
 }
 
