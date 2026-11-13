@@ -35,7 +35,7 @@ export class FeedRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     const parsed = CreateFeedSchema.parse(input);
 
     // === Validate input
-    const existFeedDocument = await this.safeFindOneByAnimeId(parsed.anime_id);
+    const existFeedDocument = await this.safeFindOne({ anime_id: parsed.anime_id });
     if (existFeedDocument) throw new NekoError('sys:already_exist', `Feed entity with anime_id "${parsed.anime_id}" is already exist`);
 
     const existAnimeDocument = await AnimeRepository.safeGetOne(parsed.anime_id);
@@ -49,11 +49,6 @@ export class FeedRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
     return body;
   }
-
-
-
-  findOneByAnimeId(anime_id: string) { return this.findOne({ anime_id }); }
-  safeFindOneByAnimeId(anime_id: string) { return this.safeFindOne({ anime_id }); }
 
 
 

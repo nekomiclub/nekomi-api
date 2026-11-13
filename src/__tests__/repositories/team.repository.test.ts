@@ -71,7 +71,7 @@ describe('TeamRepository', () => {
 
       const result = await TeamRepository.insertOne(makeInput({ name }));
 
-      expect(await TeamRepository.findOneById(result.id)).toMatchObject({
+      expect(await TeamRepository.findOne({ id: result.id })).toMatchObject({
         name,
         slug: 'super-admin',
         avatar: conf.variables.default_avatar_url,
@@ -91,7 +91,7 @@ describe('TeamRepository', () => {
         }
       }));
 
-      expect(await TeamRepository.findOneById(result.id)).toMatchObject({
+      expect(await TeamRepository.findOne({ id: result.id })).toMatchObject({
         avatar: 'https://example.com',
         cover: conf.variables.default_team_cover_url,
         about: 'Some about text',
@@ -134,46 +134,6 @@ describe('TeamRepository', () => {
           telegram: 'not url text'
         }
       })).rejects.toThrow(ZodError);
-    });
-  });
-
-
-
-  describe('findOneById', () => {
-    it('should find one by id', async () => {
-      await entities().insertOne(makeEntity({ id: '1', slug: '2' }));
-      await entities().insertOne(makeEntity({ id: '2', slug: '3' }));
-      await entities().insertOne(makeEntity({ id: '3', slug: '1' }));
-
-      expect(await TeamRepository.findOneById('2')).toMatchObject({ id: '2', slug: '3' });
-    });
-  });
-
-
-
-  describe('findOneBySlug', () => {
-    it('should find one by slug', async () => {
-      await entities().insertOne(makeEntity({ slug: '2', id: '1' }));
-      await entities().insertOne(makeEntity({ slug: '3', id: '2' }));
-      await entities().insertOne(makeEntity({ slug: '1', id: '3' }));
-
-      expect(await TeamRepository.findOneBySlug('3')).toMatchObject({ slug: '3', id: '2' });
-    });
-  });
-
-
-
-  describe('findOneByQuery', () => {
-    it('should find one by query', async () => {
-      await entities().insertOne(makeEntity({ slug: '2', id: '1' }));
-      await entities().insertOne(makeEntity({ slug: '3', id: '2' }));
-      await entities().insertOne(makeEntity({ slug: '1', id: '3' }));
-
-      // Get first matching document (matched by id)
-      expect(await TeamRepository.findOneByQuery('1')).toMatchObject({ id: '1', slug: '2', });
-
-      // Get first matching document (matched by slug)
-      expect(await TeamRepository.findOneByQuery('2')).toMatchObject({ id: '1', slug: '2', });
     });
   });
 

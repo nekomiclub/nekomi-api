@@ -39,7 +39,7 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
   async insertOne(input: ICreateUserEntity): Promise<RepositoryType> {
     const parsed = CreateUserSchema.parse(input);
 
-    const sameUsernameDocument = await this.safeFindOneByUsername(parsed.username);
+    const sameUsernameDocument = await this.safeFindOne({ username: parsed.username });
     if (sameUsernameDocument) throw new NekoError('sys:already_exist', `Given username is occupied`);
 
     // === Insert document
@@ -82,16 +82,6 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
     return body;
   }
-
-
-
-  findOneById(id: string) { return this.findOne({ id }); }
-  findOneByUsername(username: string) { return this.findOne({ username }); }
-  findOneByQuery(query: string) { return this.findOne({ $or: [{ id: query }, { username: query }] }); }
-
-  safeFindOneById(id: string) { return this.safeFindOne({ id }); }
-  safeFindOneByUsername(username: string) { return this.safeFindOne({ username }); }
-  safeFindOneByQuery(query: string) { return this.safeFindOne({ $or: [{ id: query }, { username: query }] }); }
 
 
 

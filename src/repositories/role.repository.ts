@@ -41,7 +41,7 @@ export class RoleRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     const id = createId();
     let slug = createSlug(transliterate(parsed.name));
 
-    const sameSlugDocument = await this.safeFindOneBySlug(slug);
+    const sameSlugDocument = await this.safeFindOne({ slug });
     if (sameSlugDocument) slug = `${slug}-${nanoid(6)}`;
 
     // === Insert document
@@ -58,16 +58,6 @@ export class RoleRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
     return body;
   }
-
-
-
-  findOneById(id: string) { return this.findOne({ id }); }
-  findOneBySlug(slug: string) { return this.findOne({ slug }); }
-  findOneByQuery(query: string) { return this.findOne({ $or: [{ id: query }, { slug: query }] }); }
-
-  safeFindOneById(id: string) { return this.safeFindOne({ id }); }
-  safeFindOneBySlug(slug: string) { return this.safeFindOne({ slug }); }
-  safeFindOneByQuery(query: string) { return this.safeFindOne({ $or: [{ id: query }, { slug: query }] }); }
 
 
 

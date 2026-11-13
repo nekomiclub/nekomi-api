@@ -723,7 +723,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     // Ensure that team is exist
-    await TeamRepository.findOneById(id);
+    await TeamRepository.findOne({ id });
 
     this._set('hero_poster_author', id);
   }

@@ -86,46 +86,6 @@ describe('RoleRepository', () => {
 
 
 
-  describe('findOneById', () => {
-    it('should find one by id', async () => {
-      await entities().insertOne(makeEntity({ id: '1', slug: '2' }));
-      await entities().insertOne(makeEntity({ id: '2', slug: '3' }));
-      await entities().insertOne(makeEntity({ id: '3', slug: '1' }));
-
-      expect(await RoleRepository.findOneById('2')).toMatchObject({ id: '2', slug: '3' });
-    });
-  });
-
-
-
-  describe('findOneBySlug', () => {
-    it('should find one by slug', async () => {
-      await entities().insertOne(makeEntity({ slug: '2', id: '1' }));
-      await entities().insertOne(makeEntity({ slug: '3', id: '2' }));
-      await entities().insertOne(makeEntity({ slug: '1', id: '3' }));
-
-      expect(await RoleRepository.findOneBySlug('3')).toMatchObject({ slug: '3', id: '2' });
-    });
-  });
-
-
-
-  describe('findOneByQuery', () => {
-    it('should find one by query', async () => {
-      await entities().insertOne(makeEntity({ slug: '2', id: '1' }));
-      await entities().insertOne(makeEntity({ slug: '3', id: '2' }));
-      await entities().insertOne(makeEntity({ slug: '1', id: '3' }));
-
-      // Get first matching document (matched by id)
-      expect(await RoleRepository.findOneByQuery('1')).toMatchObject({ id: '1', slug: '2', });
-
-      // Get first matching document (matched by slug)
-      expect(await RoleRepository.findOneByQuery('2')).toMatchObject({ id: '1', slug: '2', });
-    });
-  });
-
-
-
   describe('appendPermission', () => {
     it('should append new permission', async () => {
       const repo = new RoleRepositoryClass();
@@ -140,7 +100,7 @@ describe('RoleRepository', () => {
       await repo._save();
 
       // Internal document should replace database document
-      expect((await repo.findOneById(result.id)).permissions).includes(ROLE_PERMISSION_ENUM.enum.ABSOLUTE);
+      expect((await repo.findOne({ id: result.id })).permissions).includes(ROLE_PERMISSION_ENUM.enum.ABSOLUTE);
     });
 
 

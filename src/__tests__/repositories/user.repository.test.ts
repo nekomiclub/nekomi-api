@@ -133,62 +133,6 @@ describe('UserRepository', () => {
 
 
 
-  describe('findOneById (+ safe)', () => {
-    it('should find one by id', async () => {
-      await entities().insertOne(makeEntity({ id: '1', username: '2' }));
-      await entities().insertOne(makeEntity({ id: '2', username: '3' }));
-      await entities().insertOne(makeEntity({ id: '3', username: '1' }));
-
-      expect(await UserRepository.findOneById('2')).toMatchObject({ id: '2', username: '3' });
-      expect(await UserRepository.safeFindOneById('2')).toMatchObject({ id: '2', username: '3' });
-
-      await expect(UserRepository.findOneById('missing')).rejects.toMatchObject({ code: 'sys:not_found' });
-      expect(await UserRepository.safeFindOneById('missing')).toBeNull();
-    });
-  });
-
-
-
-  describe('findOneByUsername (+ safe)', () => {
-    it('should find one by username', async () => {
-      await entities().insertOne(makeEntity({ username: '2', id: '1' }));
-      await entities().insertOne(makeEntity({ username: '3', id: '2' }));
-      await entities().insertOne(makeEntity({ username: '1', id: '3' }));
-
-      expect(await UserRepository.findOneByUsername('3')).toMatchObject({ username: '3', id: '2' });
-      expect(await UserRepository.safeFindOneByUsername('3')).toMatchObject({ username: '3', id: '2' });
-
-      await expect(UserRepository.findOneByUsername('missing')).rejects.toMatchObject({ code: 'sys:not_found' });
-      expect(await UserRepository.safeFindOneByUsername('missing')).toBeNull();
-    });
-  });
-
-
-
-  describe('findOneByQuery (+ safe)', () => {
-    it('should find one by query', async () => {
-      await entities().insertOne(makeEntity({ username: '2', id: '1' }));
-      await entities().insertOne(makeEntity({ username: '3', id: '2' }));
-      await entities().insertOne(makeEntity({ username: '1', id: '3' }));
-
-      // Get first matching document (matched by id)
-      expect(await UserRepository.findOneByQuery('1')).toMatchObject({ id: '1', username: '2', });
-      expect(await UserRepository.safeFindOneByQuery('1')).toMatchObject({ id: '1', username: '2', });
-
-      await expect(UserRepository.findOneByQuery('missing')).rejects.toMatchObject({ code: 'sys:not_found' });
-      expect(await UserRepository.safeFindOneByQuery('missing')).toBeNull();
-
-      // Get first matching document (matched by slug)
-      expect(await UserRepository.findOneByQuery('2')).toMatchObject({ username: '2', id: '1', });
-      expect(await UserRepository.safeFindOneByQuery('2')).toMatchObject({ username: '2', id: '1', });
-
-      await expect(UserRepository.findOneByQuery('missing')).rejects.toMatchObject({ code: 'sys:not_found' });
-      expect(await UserRepository.safeFindOneByQuery('missing')).toBeNull();
-    });
-  });
-
-
-
   describe('setUsername', () => {
     it('should set new username', async () => {
       const repo = new UserRepositoryClass();

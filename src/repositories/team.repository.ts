@@ -43,7 +43,7 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     // === Validate input
     let slug = createSlug(transliterate(parsed.name));
 
-    const sameSlugDocument = await this.safeFindOneBySlug(slug);
+    const sameSlugDocument = await this.safeFindOne({ slug });
     if (sameSlugDocument) slug = `${slug}-${nanoid(6)}`;
 
     // === Insert document
@@ -72,16 +72,6 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
 
-  findOneById(id: string) { return this.findOne({ id }); }
-  findOneBySlug(slug: string) { return this.findOne({ slug }); }
-  findOneByQuery(query: string) { return this.findOne({ $or: [{ id: query }, { slug: query }] }); }
-
-  safeFindOneById(id: string) { return this.safeFindOne({ id }); }
-  safeFindOneBySlug(slug: string) { return this.safeFindOne({ slug }); }
-  safeFindOneByQuery(query: string) { return this.safeFindOne({ $or: [{ id: query }, { slug: query }] }); }
-
-
-
   /** Set team name & update them slug */
   async setName(name: string) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
@@ -94,7 +84,7 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
     let slug = createSlug(transliterate(name));
 
-    const sameSlugDocument = await this.safeFindOneBySlug(slug);
+    const sameSlugDocument = await this.safeFindOne({ slug });
     if (sameSlugDocument && sameSlugDocument.id !== this._doc.id) slug = `${slug}-${nanoid(6)}`; // Change slug if it is already reserved
 
     this._doc.name = name;
