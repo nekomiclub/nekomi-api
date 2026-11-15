@@ -2,7 +2,7 @@
 import winston, { format } from 'winston';
 import DailyRotateFile from 'winston-daily-rotate-file';
 
-import conf from '~/conf.js';
+import conf, { isTesting } from '~/conf.js';
 import toBytes from '~/utils/to-bytes.js';
 import { getUTC } from '~/utils/utils.js';
 
@@ -36,7 +36,7 @@ const logger = winston.createLogger({
 
           return ''.concat(msg, stack);
         }),
-        format.colorize({ all: true, colors: { http: 'grey' } })
+        format.colorize({ all: true, colors: { http: 'grey' } }),
       )
     }),
     new DailyRotateFile({
@@ -46,6 +46,7 @@ const logger = winston.createLogger({
       maxSize: toBytes('20mb'),
       datePattern: 'YYYY-MM-DD',
       createSymlink: true,
+      silent: isTesting,
 
       level: 'debug',
       filename: 'app-%DATE%.log',

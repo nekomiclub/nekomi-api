@@ -31,12 +31,12 @@ const stdoutSnapshoots = () => Object.entries(snapshoots).forEach(([k, v]) => {
 
 const DROP_RATE = 0;
 const REPLACE_RATE = 0.1;
-const RUNS_COUNT = 20;
+const RUNS_COUNT = Number(process.argv.find(el => el.includes('--runs'))?.split('=')[1] ?? 20);
 
 
 
 export async function main() {
-  console.log('=== MEASURING ===');
+  console.log(`=== MEASURING (${RUNS_COUNT} runs) ===`);
 
   takeIn('grab_total');
 
@@ -107,7 +107,7 @@ export async function main() {
     console.log(`[run:${String(+key + 1).padStart(3, '0')}]: ${matchIndex === -1 ? 'Not Found' : 'Found    '} (${obfuscation.toFixed(2).padStart(5, '0')}%) [${String(within).padStart(4, '_')}ms] ${title} > ${obfuscated}`);
   }
 
-  console.log(`\n============== SUMMARY FOR ${RUNS_COUNT} RUNS ==============\n\n`);
+  console.log(`\n============== SUMMARY FOR ${RUNS_COUNT} RUNS ==============\n`);
   console.log(`Median search time: ${median(avgTime)}ms (${totalDocuments.length} documents, ${totalKeys} keys)`);
   console.log(`Median found position: ${median(avgFoundPosition)} (${percent(avgFoundPosition.length, documents.length)}% rate)`);
   console.log(`Median obfuscation rate: ${median(avgObfuscation)}%`);

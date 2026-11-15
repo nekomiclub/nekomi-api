@@ -39,6 +39,9 @@ export const EnvConfigSchema = z.object({
 
   NEKOMI_NEXTJS_URL: z.url(),
   NEKOMI_UPLOAD_SERVICE_URL: z.url(),
+
+  MEILISEARCH_URI: z.string().optional(),
+  MEILISEARCH_API_KEY: z.string().optional(),
 });
 
 export type TEnvConfigSchema = z.infer<typeof EnvConfigSchema>
