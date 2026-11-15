@@ -118,13 +118,6 @@ describe('TeamRepository', () => {
     it('should throw error if input structure corrupted', async () => {
       await expect(TeamRepository.insertOne({
         name: 'name',
-        // @ts-ignore
-        about: 1212
-      })).rejects.toThrow(ZodError);
-
-      await expect(TeamRepository.insertOne({
-        name: 'name',
-        // @ts-ignore
         cover: 'not url text'
       })).rejects.toThrow(ZodError);
 

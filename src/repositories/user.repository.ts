@@ -224,7 +224,7 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     if (lib.anime_ids.includes(animeId)) return;
 
     // Ensure that anime document exists
-    const anime = await AnimeRepository.findOne({ id: animeId });
+    const anime = await AnimeRepository.safeFindOne({ id: animeId });
     if (!anime) throw new NekoError('sys:not_found', `Anime with id "${animeId}" is not found`);
 
     lib.anime_ids.push(animeId);

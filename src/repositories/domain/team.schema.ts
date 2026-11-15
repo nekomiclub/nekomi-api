@@ -42,18 +42,18 @@ export const TeamSchema = z.object({
   cover: z.string(),
 
   socials: z.object({
-    telegram: z.string().optional(),
-    instagram: z.string().optional(),
-    youtube: z.string().optional(),
-    tiktok: z.string().optional(),
+    telegram: z.url().optional(),
+    instagram: z.url().optional(),
+    youtube: z.url().optional(),
+    tiktok: z.url().optional(),
   }),
 
   support: z.object({
-    diaka: z.string().optional(),
-    monobank: z.string().optional(),
-    privatbank: z.string().optional(),
-    bymeacoffee: z.string().optional(),
-    patreon: z.string().optional(),
+    diaka: z.url().optional(),
+    monobank: z.url().optional(),
+    privatbank: z.url().optional(),
+    bymeacoffee: z.url().optional(),
+    patreon: z.url().optional(),
   }),
 
   members: z.array(TeamMemberSchema),

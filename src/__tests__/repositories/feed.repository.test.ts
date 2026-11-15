@@ -9,9 +9,7 @@ vi.mock('~/services/MongoDB.service.js', async () => {
   return createMongoServiceMock();
 });
 
-vi.mock('~/repositories/anime.repository.js', () => ({
-  default: { safeGetOne: vi.fn() },
-}));
+vi.mock('~/repositories/anime.repository.js');
 
 // Imports after mocks
 import { ZodError } from 'zod';
