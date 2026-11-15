@@ -9,6 +9,7 @@ import { NekoError } from '~/services/ExceptionService.js';
 type IFindArgs = {
   sort?: Sort
   limit?: number
+  project?: Document
 }
 
 
@@ -113,6 +114,7 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
 
     if (args?.sort) cursor.sort(args.sort);
     if (args?.limit) cursor.limit(args.limit);
+    if (args?.project) cursor.project(args.project);
 
     const documents = await cursor.toArray();
 

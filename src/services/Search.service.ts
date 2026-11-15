@@ -43,7 +43,9 @@ class SearchService<T extends object> {
 
   /** Create search index */
   async init() {
-    const documents = await this.repository.find({});
+    const documents = await this.repository.find({}, {
+      project: Object.fromEntries(this.args.searchKeys.map(k => [k, 1]))
+    });
 
     const slim: ISearchSlim[] = [];
 
@@ -69,9 +71,9 @@ class SearchService<T extends object> {
 
     this.fuse = new Fuse(slim, {
       keys: ['q'],
-      threshold: 0.3,
+      threshold: 0.2,
       location: 0,
-      distance: 30,
+      distance: 50,
       minMatchCharLength: 2,
       includeScore: false,
       shouldSort: true,
@@ -90,8 +92,8 @@ class SearchService<T extends object> {
     const results = this.fuse.search(query, { limit });
 
     const hits = await this.repository.find({
-      _id: { $in: results.map(el => new ObjectId(el.item.i)) }
-    } as Filter<T>);
+      _id: { $in: results.map(el => new ObjectId(el.item.i)) } as Filter<T>,
+    }, { limit });
 
     // Restore Fuse's ranking
     return results
