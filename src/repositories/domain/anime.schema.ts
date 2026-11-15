@@ -108,7 +108,7 @@ export const AnimeSchema = z.object({
   posters: AnimePosterNodeSchema.array(),
 
   /** @deprecated */
-  hero_poster_author: z.string().nullable(),
+  hero_poster_author: z.string().nullish(),
 
   year: z.number().nullable(),
 

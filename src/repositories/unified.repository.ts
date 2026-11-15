@@ -108,7 +108,7 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
 
 
   /** Get documents by filter matching limiting & sorting */
-  public async find(filter: Filter<RepositoryType>, args?: IFindArgs) {
+  public async find(filter: Filter<RepositoryType>, args?: IFindArgs): Promise<WithId<RepositoryType>[]> {
     const cursor = this.collection.find(filter);
 
     if (args?.sort) cursor.sort(args.sort);
@@ -116,9 +116,9 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
 
     const documents = await cursor.toArray();
 
-    const parsed = documents.map(el => DTS.parse(this.schema.parse(el))) as RepositoryType[];
+    // const parsed = documents.map(el => DTS.parse(this.schema.parse(el))) as RepositoryType[];
 
-    return parsed;
+    return documents;
   }
 
 
@@ -128,9 +128,9 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
     const document = await this.collection.findOne(filter);
     if (!document) throw new NekoError('sys:not_found', `Requested document is not found`);
 
-    const parsed = DTS.parse(this.schema.parse(document));
+    // const parsed = DTS.parse(this.schema.parse(document));
 
-    return parsed;
+    return DTS.parse(document);
   }
 
 
@@ -173,7 +173,7 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
   async _aggregate(pipeline: Document[]): Promise<RepositoryType[]> {
     const documents = await this.collection.aggregate(pipeline).toArray();
 
-    return documents.map(el => DTS.parse(this.schema.parse(el)));
+    return documents.map(DTS.parse);
   }
 }
 
