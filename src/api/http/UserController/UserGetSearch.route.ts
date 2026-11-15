@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { UserSearchResultSchema } from '~/domain/user.schema.js';
+import { UserSearchResultSchema } from '~/repositories/domain/user.schema.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';

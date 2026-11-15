@@ -1,5 +1,5 @@
 import { isTesting } from '~/conf.js';
-import { ADMIN_SLUG_ENUM, AdminEntityTeamMapData, AdminEntityTeamsMap } from '~/domain/admin.schema.js';
+import { ADMIN_SLUG_ENUM, AdminEntityTeamMapData, AdminEntityTeamsMap } from '~/repositories/domain/admin.schema.js';
 import DTS from '~/services/DataTransferService.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';

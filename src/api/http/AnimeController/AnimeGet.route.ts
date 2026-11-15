@@ -2,9 +2,9 @@ import z from 'zod';
 
 import conf from '~/conf.js';
 import { AnimeDescribedGenres, AnimeDescribedRatings, AnimeNamedSeasons, AnimeNamedStatuses, AnimeNamedTypes } from '~/data/AnimePrimitives.js';
-import { AnimeMinified, AnimeMinifiedSchema, AnimePosterNodeSchema, AnimePublicSchema, AnimeScreenshotNodePublic, AnimeScreenshotNodePublicSchema } from '~/domain/anime.schema.js';
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
 import { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
+import { AnimeMinified, AnimeMinifiedSchema, AnimePosterNodeSchema, AnimePublicSchema, AnimeScreenshotNodePublic, AnimeScreenshotNodePublicSchema } from '~/repositories/domain/anime.schema.js';
 import DTS from '~/services/DataTransferService.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAPIValid } from '~/utils/auth-utils.js';

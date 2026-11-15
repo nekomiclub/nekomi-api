@@ -1,8 +1,8 @@
 
 import conf from '~/conf.js';
-import UserEntity, { CreateUserSchema, ICreateUserEntity, USER_LIB_TYPE_ENUM, USER_RESTRICTION_ENUM, UserEntityLib, UserEntityViewProgress, UserSchema, UserValidators, UserViewProgressSchema } from '~/domain/user.schema.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
 import AnimeRepository from '~/repositories/anime.repository.js';
+import UserEntity, { CreateUserSchema, ICreateUserEntity, USER_LIB_TYPE_ENUM, USER_RESTRICTION_ENUM, UserEntityLib, UserEntityViewProgress, UserSchema, UserValidators, UserViewProgressSchema } from '~/repositories/domain/user.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import TeamRepository from '~/repositories/team.repository.js';
 import UnifiedRepositoryClass from '~/repositories/unified.repository.js';

@@ -7,8 +7,9 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    globalSetup: './src/vitest.globalSetup.ts',
-    setupFiles: ['./src/services/openapi/setup.ts'],
+    setupFiles: [
+      './src/services/openapi/setup.ts'
+    ],
     exclude: [
       '**/node_modules/**',
       '**/dist/**',

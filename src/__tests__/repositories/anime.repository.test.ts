@@ -15,8 +15,8 @@ vi.mock('~/services/MongoDB.service.js', async () => {
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
 import conf from '~/conf.js';
 import { ANIME_GENRE_ENUM, ANIME_RATING_ENUM, ANIME_SEASON_ENUM, ANIME_STATUS_ENUM, ANIME_TYPE_ENUM } from '~/data/AnimePrimitives.js';
-import AnimeEntity, { AnimeValidators, ICreateAnimeEntity } from '~/domain/anime.schema.js';
 import AnimeRepository, { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
+import AnimeEntity, { AnimeValidators, ICreateAnimeEntity } from '~/repositories/domain/anime.schema.js';
 import createId from '~/utils/create-id.js';
 import { getUTC } from '~/utils/utils.js';
 

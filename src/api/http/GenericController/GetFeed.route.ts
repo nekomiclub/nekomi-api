@@ -2,9 +2,9 @@ import ms from 'ms';
 import z from 'zod';
 
 import conf, { isDevelopment } from '~/conf.js';
-import { AnimeMinifiedSchema } from '~/domain/anime.schema.js';
-import { FeedEntityHydrated, FeedHydratedSchema } from '~/domain/feed.schema.js';
 import AnimeRepository from '~/repositories/anime.repository.js';
+import { AnimeMinifiedSchema } from '~/repositories/domain/anime.schema.js';
+import { FeedEntityHydrated, FeedHydratedSchema } from '~/repositories/domain/feed.schema.js';
 import FeedRepository from '~/repositories/feed.repository.js';
 import CacheService from '~/services/CacheService.js';
 import DTS from '~/services/DataTransferService.js';

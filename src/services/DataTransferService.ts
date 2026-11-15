@@ -3,10 +3,10 @@ import z, { ZodSchema } from 'zod';
 
 import conf from '~/conf.js';
 import { AnimeDescribedGenres, AnimeDescribedRatings, AnimeNamedRecordSchema } from '~/data/AnimePrimitives.js';
-import AnimeEntity, { AnimeExtended, AnimeExtendedSchema, AnimeMinified, AnimeMinifiedSchema, AnimePosterNode, AnimeScreenshotNode, AnimeSearchResult,AnimeSearchResultSchema } from '~/domain/anime.schema.js';
-import TeamEntity, { TeamEntityMinified, TeamEntitySearchResult, TeamMinifiedSchema, TeamSearchResultSchema } from '~/domain/team.schema.js';
-import UserEntity, { UserEntityMinified, UserEntitySearchResult, UserMinifiedSchema, UserSearchResultSchema } from '~/domain/user.schema.js';
 import { asCDNString } from '~/interfaces/BrandedIds.js';
+import AnimeEntity, { AnimeExtended, AnimeExtendedSchema, AnimeMinified, AnimeMinifiedSchema, AnimePosterNode, AnimeScreenshotNode, AnimeSearchResult, AnimeSearchResultSchema } from '~/repositories/domain/anime.schema.js';
+import TeamEntity, { TeamEntityMinified, TeamEntitySearchResult, TeamMinifiedSchema, TeamSearchResultSchema } from '~/repositories/domain/team.schema.js';
+import UserEntity, { UserEntityMinified, UserEntitySearchResult, UserMinifiedSchema, UserSearchResultSchema } from '~/repositories/domain/user.schema.js';
 
 
 

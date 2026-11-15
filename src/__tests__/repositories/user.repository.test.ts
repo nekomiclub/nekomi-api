@@ -19,7 +19,7 @@ vi.mock('~/repositories/team.repository.js');
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
 import { animeExists, animeMissing, roleExists, roleMissing, teamExists, teamMissing } from '~/__tests__/_helpers/repos.js';
 import conf from '~/conf.js';
-import UserEntity, { ICreateUserEntity, USER_LIB_TYPE_ENUM, USER_RESTRICTION_ENUM } from '~/domain/user.schema.js';
+import UserEntity, { ICreateUserEntity, USER_LIB_TYPE_ENUM, USER_RESTRICTION_ENUM } from '~/repositories/domain/user.schema.js';
 import UserRepository, { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { getUTC } from '~/utils/utils.js';
 

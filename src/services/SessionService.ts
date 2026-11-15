@@ -1,8 +1,8 @@
 import ms from 'ms';
 
 import conf, { isDevelopment } from '~/conf.js';
-import UserEntity, { UserEntitySession } from '~/domain/user.schema.js';
 import { asUserSessionId, ISODateString, UserSessionId } from '~/interfaces/BrandedIds.js';
+import UserEntity, { UserEntitySession } from '~/repositories/domain/user.schema.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { SessionTokenSchema, SessionTokenType } from '~/schemas/auth.schema.js';
 import { createNanoId, createUserSessionId } from '~/utils/create-id.js';

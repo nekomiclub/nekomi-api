@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-import { asISODateString,ISODateString } from '~/interfaces/BrandedIds.js';
+import { asISODateString, ISODateString } from '~/interfaces/BrandedIds.js';
 
 
 
@@ -220,21 +220,6 @@ export function extractAnimeContentSeason(title: string): number {
 
   return +`${season}.${part}`;
 }
-
-
-
-export function getObjectKeyByValue<
-  T extends Record<string, string | number>
->(obj: T, value: string | number): keyof T | null {
-  return (Object.keys(obj) as (keyof T)[]).find(
-    key => obj[key] === value
-  ) ?? null;
-}
-
-
-
-/** Return data with strict types */
-export const asType = <T>(data: T) => data satisfies T;
 
 
 

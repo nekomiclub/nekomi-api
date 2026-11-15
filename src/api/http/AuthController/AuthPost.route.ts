@@ -2,7 +2,7 @@ import firebase from 'firebase-admin';
 import z from 'zod';
 
 import { isDevelopment, isTesting } from '~/conf.js';
-import { USER_RESTRICTION_ENUM, UserMinifiedSchema, UserSessionSchema } from '~/domain/user.schema.js';
+import { USER_RESTRICTION_ENUM, UserMinifiedSchema, UserSessionSchema } from '~/repositories/domain/user.schema.js';
 import UserRepository, { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { AUTH_METHOD } from '~/schemas/auth.schema.js';
 import DTS from '~/services/DataTransferService.js';

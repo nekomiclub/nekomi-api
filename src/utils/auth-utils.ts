@@ -1,7 +1,7 @@
 import express from 'express';
 
-import { ROLE_PERMISSION_ENUM } from '~/domain/role.schema.js';
 import { asUserSessionId, UserId, UserSessionId } from '~/interfaces/BrandedIds.js';
+import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import MiddlewareService from '~/services/MiddlewareService.js';

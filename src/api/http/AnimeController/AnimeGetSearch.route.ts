@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { AnimeSearchResult, AnimeSearchResultSchema } from '~/domain/anime.schema.js';
+import { AnimeSearchResult, AnimeSearchResultSchema } from '~/repositories/domain/anime.schema.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';

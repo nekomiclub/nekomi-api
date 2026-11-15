@@ -13,7 +13,7 @@ vi.mock('~/services/MongoDB.service.js', async () => {
 import { ZodError } from 'zod';
 
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
-import RoleEntity, { ICreateRoleEntity, ROLE_PERMISSION_ENUM } from '~/domain/role.schema.js';
+import RoleEntity, { ICreateRoleEntity, ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import RoleRepository, { RoleRepositoryClass } from '~/repositories/role.repository.js';
 
 // ---------------------------------------------------------------------------

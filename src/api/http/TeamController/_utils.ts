@@ -1,8 +1,8 @@
 import express from 'express';
 import multer from 'multer';
 
-import { ROLE_PERMISSION_ENUM } from '~/domain/role.schema.js';
 import { CDNString, TeamId } from '~/interfaces/BrandedIds.js';
+import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import { TeamRepositoryClass } from '~/repositories/team.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import { Middleware } from '~/services/MiddlewareService.js';

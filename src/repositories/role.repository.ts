@@ -2,7 +2,7 @@ import { DeleteResult } from 'mongodb';
 import { nanoid } from 'nanoid';
 import { transliterate } from 'transliteration';
 
-import RoleEntity, { CreateRoleSchema, ICreateRoleEntity, ROLE_PERMISSION_ENUM, RoleSchema } from '~/domain/role.schema.js';
+import RoleEntity, { CreateRoleSchema, ICreateRoleEntity, ROLE_PERMISSION_ENUM, RoleSchema } from '~/repositories/domain/role.schema.js';
 import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';

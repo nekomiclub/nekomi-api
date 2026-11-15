@@ -1,7 +1,7 @@
 import z from 'zod';
 
-import { TeamEntityMemberExtended, TeamEntityPublic, TeamMemberExtendedSchema, TeamPublicSchema, TeamSchema } from '~/domain/team.schema.js';
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
+import { TeamEntityMemberExtended, TeamEntityPublic, TeamMemberExtendedSchema, TeamPublicSchema, TeamSchema } from '~/repositories/domain/team.schema.js';
 import { TeamRepositoryClass } from '~/repositories/team.repository.js';
 import UserRepository from '~/repositories/user.repository.js';
 import DTS from '~/services/DataTransferService.js';

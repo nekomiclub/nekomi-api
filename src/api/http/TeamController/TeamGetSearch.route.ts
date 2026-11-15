@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { TeamSearchResultSchema } from '~/domain/team.schema.js';
+import { TeamSearchResultSchema } from '~/repositories/domain/team.schema.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';

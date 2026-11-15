@@ -3,8 +3,8 @@ import { nanoid } from 'nanoid';
 import { transliterate } from 'transliteration';
 
 import conf from '~/conf.js';
-import TeamEntity, { CreateTeamSchema, ICreateTeamEntity, TeamSchema, TeamValidators } from '~/domain/team.schema.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
+import TeamEntity, { CreateTeamSchema, ICreateTeamEntity, TeamSchema, TeamValidators } from '~/repositories/domain/team.schema.js';
 import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';

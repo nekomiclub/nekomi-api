@@ -23,6 +23,8 @@ export const EnvConfigSchema = z.object({
   DOCKER: zBoolean.optional().describe('Whether is app runs in docker'),
   VITEST: zBoolean.optional().describe('Whether is app runs by vitest'),
 
+  MONGODB_SRV: zBoolean.optional().default(true).describe('Whether to use mongodb srv'),
+
   DATABASE_HOST: z.string(),
   DATABASE_NAME: z.string(),
   DATABASE_USR: z.string(),
@@ -35,8 +37,8 @@ export const EnvConfigSchema = z.object({
   MOONANIME_API_SK: z.string().optional(),
   IDS_MOE_SK: z.string().optional(),
 
-  NEKOMI_NEXTJS_URL: z.string().url(),
-  NEKOMI_UPLOAD_SERVICE_URL: z.string().url(),
+  NEKOMI_NEXTJS_URL: z.url(),
+  NEKOMI_UPLOAD_SERVICE_URL: z.url(),
 });
 
 export type TEnvConfigSchema = z.infer<typeof EnvConfigSchema>

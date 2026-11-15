@@ -1,8 +1,8 @@
 import z from 'zod';
 
-import AnimeEntity, { AnimeEpisodeSchema, AnimePlayerSchema } from '~/domain/anime.schema.js';
-import { TeamEntityMinified, TeamMinifiedSchema } from '~/domain/team.schema.js';
 import { TeamId } from '~/interfaces/BrandedIds.js';
+import AnimeEntity, { AnimeEpisodeSchema, AnimePlayerSchema } from '~/repositories/domain/anime.schema.js';
+import { TeamEntityMinified, TeamMinifiedSchema } from '~/repositories/domain/team.schema.js';
 import TeamRepository from '~/repositories/team.repository.js';
 
 

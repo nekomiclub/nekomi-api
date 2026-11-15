@@ -1,7 +1,7 @@
 import z from 'zod';
 
-import { ROLE_PERMISSION_ENUM } from '~/domain/role.schema.js';
 import { asUserId } from '~/interfaces/BrandedIds.js';
+import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import { Middleware } from '~/services/MiddlewareService.js';

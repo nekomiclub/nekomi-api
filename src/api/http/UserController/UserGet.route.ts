@@ -1,8 +1,8 @@
 import z from 'zod';
 
-import { ROLE_PERMISSION_ENUM } from '~/domain/role.schema.js';
-import { USER_RESTRICTION_ENUM, UserEntityPublic, UserLibSchema, UserPublicSchema, UserViewProgressSchema } from '~/domain/user.schema.js';
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
+import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
+import { USER_RESTRICTION_ENUM, UserEntityPublic, UserLibSchema, UserPublicSchema, UserViewProgressSchema } from '~/repositories/domain/user.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import MiddlewareService from '~/services/MiddlewareService.js';

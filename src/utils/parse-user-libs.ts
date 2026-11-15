@@ -1,6 +1,6 @@
 import express from 'express';
 
-import UserEntity, { UserEntityLib } from '~/domain/user.schema.js';
+import UserEntity, { UserEntityLib } from '~/repositories/domain/user.schema.js';
 import { isRequesterAccountOwner, isRequesterAdmin } from '~/utils/auth-utils.js';
 
 

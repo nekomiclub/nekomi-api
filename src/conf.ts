@@ -73,7 +73,7 @@ const started_mode = isProduction ? 'Production'
 
 
 const conf = {
-  mongodb_uri: `mongodb+srv://${env('DATABASE_USR')}:${env('DATABASE_PWD')}@${env('DATABASE_HOST')}/${env('DATABASE_NAME')}`,
+  mongodb_uri: `mongodb${env('MONGODB_SRV') ? '+srv' : ''}://${env('DATABASE_USR')}:${env('DATABASE_PWD')}@${env('DATABASE_HOST')}/${env('DATABASE_NAME')}`,
   started_at: getUTC().ISO,
   started_mode,
 

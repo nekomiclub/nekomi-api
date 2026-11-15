@@ -14,7 +14,7 @@ vi.mock('~/services/MongoDB.service.js', async () => {
 
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
 import conf from '~/conf.js';
-import TeamEntity, { ICreateTeamEntity, TeamValidators } from '~/domain/team.schema.js';
+import TeamEntity, { ICreateTeamEntity, TeamValidators } from '~/repositories/domain/team.schema.js';
 import TeamRepository, { TeamRepositoryClass } from '~/repositories/team.repository.js';
 import { getUTC } from '~/utils/utils.js';
 

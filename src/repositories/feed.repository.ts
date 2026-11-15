@@ -1,7 +1,7 @@
 import { DeleteResult } from 'mongodb';
 
-import { CreateFeedSchema, FeedEntity, FeedSchema, ICreateFeedEntitySchema } from '~/domain/feed.schema.js';
 import AnimeRepository from '~/repositories/anime.repository.js';
+import { CreateFeedSchema, FeedEntity, FeedSchema, ICreateFeedEntitySchema } from '~/repositories/domain/feed.schema.js';
 import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
