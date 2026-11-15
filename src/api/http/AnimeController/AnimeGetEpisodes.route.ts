@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { AnimeRepositoryClass } from '~/repositories/AnimeRepository.js';
+import { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
@@ -48,7 +48,7 @@ const endpoint = HandleRequest(async (req, res) => {
   const { qr: query } = RequestParamsSchema.parse(req.params);
 
   const repo = new AnimeRepositoryClass();
-  await repo.init(query);
+  await repo.init({ $or: [{ id: query }, { slug: query }] });
 
   const anime_episodes = await AnimeGetEpisodes(repo.document);
 

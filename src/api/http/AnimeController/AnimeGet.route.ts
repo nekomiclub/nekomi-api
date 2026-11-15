@@ -4,7 +4,7 @@ import conf from '~/conf.js';
 import { AnimeDescribedGenres, AnimeDescribedRatings, AnimeNamedSeasons, AnimeNamedStatuses, AnimeNamedTypes } from '~/data/AnimePrimitives.js';
 import { AnimeMinified, AnimeMinifiedSchema, AnimePosterNodeSchema, AnimePublicSchema, AnimeScreenshotNodePublic, AnimeScreenshotNodePublicSchema } from '~/domain/anime.schema.js';
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
-import { AnimeRepositoryClass } from '~/repositories/AnimeRepository.js';
+import { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
 import DTS from '~/services/DataTransferService.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAPIValid } from '~/utils/auth-utils.js';
@@ -79,7 +79,7 @@ const endpoint = HandleRequest(async (req, res) => {
   const { drop_synopsis_markdown, is_extended, get_episodes } = RequestQuerySchema.parse(req.query);
 
   const repo = new AnimeRepositoryClass();
-  await repo.init(query);
+  await repo.init({ $or: [{ id: query }, { slug: query }] });
 
   let isAPIKeyValid = false;
 
@@ -111,7 +111,7 @@ const endpoint = HandleRequest(async (req, res) => {
   // Handle is_extended
   if (is_extended && isEligible(`is_extended`, await checkAPIKey(req, isAPIKeyValid))) {
     // Append anime_extended
-    const relationsResults = await repo.getMany({ mal_id: { $in: repo.document.relations.map(el => el.mal_id) } });
+    const relationsResults = await repo.find({ mal_id: { $in: repo.document.relations.map(el => el.mal_id) } });
     const relations: AnimeMinified[] = relationsResults.map(el => DTS.toAnimeMinified(el));
 
     const screenshots: AnimeScreenshotNodePublic[] = repo.document.screenshots.map(el => AnimeScreenshotNodePublicSchema.parse(el));

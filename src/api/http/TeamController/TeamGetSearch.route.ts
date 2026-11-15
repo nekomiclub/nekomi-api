@@ -3,12 +3,9 @@ import z from 'zod';
 import { TeamSearchResultSchema } from '~/domain/team.schema.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
-import { SearchServiceQueryParamsSchema } from '~/services/SearchService.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
-
-const RequestQuerySchema = SearchServiceQueryParamsSchema;
 
 const ResponseSchema = CreateResponseSchema(z.object({
   results: TeamSearchResultSchema.array()
@@ -19,11 +16,8 @@ const ResponseSchema = CreateResponseSchema(z.object({
 registry.registerPath({
   method: 'get',
   path: '/team/search',
-  summary: 'Search teams',
+  summary: '[DISABLED] Search teams',
   tags: ['Team Router'],
-  request: {
-    query: RequestQuerySchema
-  },
   responses: {
     200: {
       description: 'Teams searched',
@@ -39,10 +33,6 @@ registry.registerPath({
 
 
 const endpoint = HandleRequest(async (req, res) => {
-  const { q } = RequestQuerySchema.parse(req.query);
-
-
-
   return res.status(200).json(SendResponse({
     ok: true,
     message: 'Teams searched',
@@ -61,6 +51,5 @@ export default EndpointMiddlewares([
 
 
 export const TeamGetSearchRouteSchemas = {
-  RequestQuerySchema,
   ResponseSchema,
 };

@@ -10,7 +10,7 @@ import { AnimeId, asTeamId, TeamId } from '~/interfaces/BrandedIds.js';
 import { AshdiPlType, IAshdiEpisode, IAshdiSeason } from '~/interfaces/external-api/IAshdi.api.js';
 import { ArgumentTypes } from '~/interfaces/types.js';
 import AdminTeamMapRepositoryClass from '~/repositories/admin/AdminDubberMapRepository.js';
-import AnimeRepository, { AnimeModel } from '~/repositories/AnimeRepository.js';
+import AnimeRepository, { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
 import DTS from '~/services/DataTransferService.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
@@ -31,7 +31,7 @@ interface IUnifiedEpisode {
 
 
 
-class AnimePlayerPlayerClass extends AnimeModel {
+class AnimePlayerPlayerClass extends AnimeRepositoryClass {
   constructor(
     readonly teams: AdminEntityTeamMapData[]
   ) {
@@ -52,7 +52,7 @@ class AnimePlayerPlayerClass extends AnimeModel {
     const contentSeason = Number(String(this._doc?.content_season).split('.')[0]);
     const contentPart = Number(String(this._doc?.content_season).split('.')[1]);
 
-    const parts = this._doc.imdb_id ? (await AnimeRepository.getMany({ imdb_id: this._doc.imdb_id })).filter(el => Number(String(el.content_season).split('.')[0]) === contentSeason) : [];
+    const parts = this._doc.imdb_id ? (await AnimeRepository.find({ imdb_id: this._doc.imdb_id })).filter(el => Number(String(el.content_season).split('.')[0]) === contentSeason) : [];
     const prequelParts = parts.filter(el => el.content_season! < this._doc!.content_season!);
 
     let minSliceIndex = 0;
@@ -198,9 +198,8 @@ class AnimePlayerPlayerClass extends AnimeModel {
     const oldPlayerHash = buffer2hash(Buffer.from(JSON.stringify(this._doc.player)));
 
 
-
-    this._set('episodes_synced_at', getUTC().ISO);
-    this._set('player', player);
+    this._doc.episodes_synced_at = getUTC().ISO;
+    this._doc.player = player;
 
     await this.save();
 
@@ -374,7 +373,7 @@ class AnimePlayerUpdateCrawlerClass {
 
 
 
-    const ongoings = await AnimeRepository.getSortedMany({
+    const ongoings = await AnimeRepository.find({
       $or: [
         { mal_id: { $ne: null } },
         { imdb_id: { $ne: null } },
@@ -382,7 +381,7 @@ class AnimePlayerUpdateCrawlerClass {
       status: ANIME_STATUS.ONGOING,
     }, { sort: { episodes_synced_at: 'ascending' }, limit: 50 });
 
-    const finished = await AnimeRepository.getSortedMany({
+    const finished = await AnimeRepository.find({
       $or: [
         { mal_id: { $ne: null } },
         { imdb_id: { $ne: null } },

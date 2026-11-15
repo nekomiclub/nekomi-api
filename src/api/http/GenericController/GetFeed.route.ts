@@ -4,7 +4,7 @@ import z from 'zod';
 import conf, { isDevelopment } from '~/conf.js';
 import { AnimeMinifiedSchema } from '~/domain/anime.schema.js';
 import { FeedEntityHydrated, FeedHydratedSchema } from '~/domain/feed.schema.js';
-import AnimeRepository from '~/repositories/AnimeRepository.js';
+import AnimeRepository from '~/repositories/anime.repository.js';
 import FeedRepository from '~/repositories/feed.repository.js';
 import CacheService from '~/services/CacheService.js';
 import DTS from '~/services/DataTransferService.js';
@@ -72,7 +72,7 @@ const endpoint = HandleRequest(async (req, res) => {
     try {
       /** Process hero documents */
       const heroFeedDocuments = await FeedRepository.find({});
-      const heroAnimeDocuments = await AnimeRepository.getMany({ id: { $in: heroFeedDocuments.map(el => el.anime_id) } });
+      const heroAnimeDocuments = await AnimeRepository.find({ id: { $in: heroFeedDocuments.map(el => el.anime_id) } });
 
       feed.hero = heroFeedDocuments.map(hero => {
         const anime = heroAnimeDocuments.find(anime => hero.anime_id === anime.id);
@@ -103,14 +103,14 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
       // Process rated documents
-      const highestRatedDocuments = await AnimeRepository.getSortedMany(undefined, { sort: { score: 'descending' }, limit: 20 });
+      const highestRatedDocuments = await AnimeRepository.find({}, { sort: { score: 'descending' }, limit: 20 });
 
       feed.highest_rate = highestRatedDocuments.map(el => DTS.toAnimeMinified(el));
 
 
 
       // Process recent documents
-      const updatedRecentlyDocuments = await AnimeRepository.getSortedMany({}, { sort: { episodes_synced_at: 'descending' }, limit: 20 });
+      const updatedRecentlyDocuments = await AnimeRepository.find({}, { sort: { episodes_synced_at: 'descending' }, limit: 20 });
 
       feed.updated_recently = updatedRecentlyDocuments.map(el => DTS.toAnimeMinified(el));
 

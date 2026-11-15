@@ -1,8 +1,8 @@
 import z from 'zod';
 
-import { AnimeMinified,AnimeMinifiedSchema } from '~/domain/anime.schema.js';
+import { AnimeMinified, AnimeMinifiedSchema } from '~/domain/anime.schema.js';
 import { UserLibSchema, UserMinifiedSchema } from '~/domain/user.schema.js';
-import AnimeRepository from '~/repositories/AnimeRepository.js';
+import AnimeRepository from '~/repositories/anime.repository.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import DTS from '~/services/DataTransferService.js';
 import { NekoError } from '~/services/ExceptionService.js';
@@ -70,7 +70,7 @@ const endpoint = HandleRequest(async (req, res) => {
     if (!await isRequesterAdmin(req) && !is_owner) throw new NekoError('sys:action_prevented', `You are not eligible for retrieve user private lib`);
   }
 
-  const documents = await AnimeRepository.getMany({ id: { $in: lib.anime_ids } });
+  const documents = await AnimeRepository.find({ id: { $in: lib.anime_ids } });
   const catalog: AnimeMinified[] = documents.map(el => DTS.toAnimeMinified(el));
 
   const libs = await parseUserLibs(req, repo.document);

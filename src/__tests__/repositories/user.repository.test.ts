@@ -10,7 +10,7 @@ vi.mock('~/services/MongoDB.service.js', async () => {
   return createMongoServiceMock();
 });
 
-vi.mock('~/repositories/AnimeRepository.js');
+vi.mock('~/repositories/anime.repository.js');
 vi.mock('~/repositories/role.repository.js');
 vi.mock('~/repositories/team.repository.js');
 

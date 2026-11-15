@@ -371,6 +371,14 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
 
 
 
+  setContentSeason(input: number | null) {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    this._doc.content_season = z.number().nullable().parse(input);
+  }
+
+
+
   setYear(year: number | null) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 

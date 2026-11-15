@@ -1,14 +1,14 @@
 import { vi } from 'vitest';
 
-import AnimeRepository from '~/repositories/AnimeRepository.js';
+import AnimeRepository from '~/repositories/anime.repository.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import TeamRepository from '~/repositories/team.repository.js';
 import UserRepository from '~/repositories/user.repository.js';
 
 
 
-export const animeExists = () => vi.mocked(AnimeRepository.safeGetOne).mockResolvedValue({} as never);
-export const animeMissing = () => vi.mocked(AnimeRepository.safeGetOne).mockResolvedValue(null as never);
+export const animeExists = () => vi.mocked(AnimeRepository.safeFindOne).mockResolvedValue({} as never);
+export const animeMissing = () => vi.mocked(AnimeRepository.safeFindOne).mockResolvedValue(null as never);
 
 export const roleExists = () => vi.mocked(RoleRepository.safeFindOne).mockResolvedValue({} as never);
 export const roleMissing = () => vi.mocked(RoleRepository.safeFindOne).mockResolvedValue(null as never);

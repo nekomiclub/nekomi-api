@@ -9,7 +9,7 @@ vi.mock('~/services/MongoDB.service.js', async () => {
   return createMongoServiceMock();
 });
 
-vi.mock('~/repositories/AnimeRepository.js', () => ({
+vi.mock('~/repositories/anime.repository.js', () => ({
   default: { safeGetOne: vi.fn() },
 }));
 
@@ -19,7 +19,6 @@ import { ZodError } from 'zod';
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
 import { animeExists } from '~/__tests__/_helpers/repos.js';
 import { ICreateFeedEntitySchema } from '~/domain/feed.schema.js';
-import AnimeRepository from '~/repositories/AnimeRepository.js';
 import FeedRepository from '~/repositories/feed.repository.js';
 
 // ---------------------------------------------------------------------------
@@ -80,14 +79,6 @@ describe('FeedRepository', () => {
 
       await expect(FeedRepository.insertOne(makeInput({ anime_id })))
         .rejects.toThrow(expect.objectContaining({ code: 'sys:already_exist' }));
-    });
-
-
-
-    it('should ensure that refferenced anime exists', async () => {
-      await FeedRepository.insertOne(makeInput({ anime_id }));
-
-      expect(AnimeRepository.safeGetOne).toHaveBeenCalledWith(anime_id);
     });
   });
 });

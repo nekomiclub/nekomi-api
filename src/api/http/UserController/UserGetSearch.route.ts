@@ -4,12 +4,9 @@ import { UserSearchResultSchema } from '~/domain/user.schema.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
-import { SearchServiceQueryParamsSchema } from '~/services/SearchService.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
-
-const RequestQuerySchema = SearchServiceQueryParamsSchema;
 
 const ResponseSchema = CreateResponseSchema(z.object({
   results: UserSearchResultSchema.array()
@@ -20,11 +17,8 @@ const ResponseSchema = CreateResponseSchema(z.object({
 registry.registerPath({
   method: 'get',
   path: '/user/search',
-  summary: 'Search users',
+  summary: '[DISABLED] Search users',
   tags: ['User Router'],
-  request: {
-    query: RequestQuerySchema,
-  },
   responses: {
     200: {
       description: 'Users searched',

@@ -6,13 +6,13 @@ import { HikkaAPI } from '~/api/external/hikka.api.js';
 import { IdsMoeAPI } from '~/api/external/idsmoe.api.js';
 import { JikanAPI } from '~/api/external/jikan.api.js';
 import conf from '~/conf.js';
-import { ANIME_GENRE, ANIME_SEASON } from '~/data/AnimePrimitives.js';
+import { ANIME_GENRE, ANIME_RATING_ENUM, ANIME_SEASON, ANIME_SEASON_ENUM, ANIME_STATUS_ENUM, ANIME_TYPE_ENUM } from '~/data/AnimePrimitives.js';
 import AnimeEntity, { AnimeEpisode, AnimePosterNode, AnimeRelation, AnimeSchedule, AnimeStudio } from '~/domain/anime.schema.js';
 import { AnimeId, ISODateString } from '~/interfaces/BrandedIds.js';
 import { IHikkaGenre, IHikkaScheduleItem } from '~/interfaces/external-api/IHikka.api.js';
 import { IJikanAnimeEpisode, IJikanMalEntity, IJikanRelation } from '~/interfaces/external-api/IJikan.api.js';
 import { ArgumentTypes } from '~/interfaces/types.js';
-import AnimeRepository, { AnimeRepositoryClass } from '~/repositories/AnimeRepository.js';
+import AnimeRepository, { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
 import Logger from '~/services/LoggerService.js';
 import StackServiceClass from '~/services/StackService.js';
 import env from '~/utils/env.js';
@@ -183,7 +183,7 @@ class AnimeUpdateCrawlerClass {
     /** 
      * Seasonal anime must be resynced each 2 days
      */
-    const seasonal = await AnimeRepository.getSortedMany({
+    const seasonal = await AnimeRepository.find({
       mal_id: { $ne: null },
       year: getUTC().year,
       season: ANIME_SEASON.WINTER, // TODO: Math season with current
@@ -197,7 +197,7 @@ class AnimeUpdateCrawlerClass {
     /**
      * Anime from different seasons of current year must be resynced each 5 days
      */
-    const oldSeasons = await AnimeRepository.getSortedMany({
+    const oldSeasons = await AnimeRepository.find({
       mal_id: { $ne: null },
       year: getUTC().year,
       $or: [
@@ -209,7 +209,7 @@ class AnimeUpdateCrawlerClass {
     /**
      * Old anime must be resynced each 14 days
      */
-    const olds = await AnimeRepository.getSortedMany({
+    const olds = await AnimeRepository.find({
       mal_id: { $ne: null },
       $or: [
         { about_synced_at: null },
@@ -243,30 +243,30 @@ class AnimeUpdateCrawlerClass {
         const res = await HikkaAPI.getAnime(repo.document.hikka_slug);
 
         repo.setMalId(res.mal_id);
-        repo.setTitle({ title_en: res.title_en, title_ja: res.title_ja, title_ua: res.title_ua, synonyms: res.synonyms });
+        repo.setTitle({ en: res.title_en, ja: res.title_ja, ua: res.title_ua, synonyms: res.synonyms });
 
         if (res.title_en) await repo.setSlug(res.title_en);
         if (res.title_ja && !res.title_en) await repo.setSlug(res.title_ja);
 
-        repo.setSynopsis({ synopsis_en: res.synopsis_en, synopsis_ua: res.synopsis_ua });
+        repo.setSynopsis({ en: res.synopsis_en, ua: res.synopsis_ua });
         repo.setEpisodesReleased(res.episodes_released);
         repo.setEpisodesTotal(res.episodes_total);
 
-        repo.setType(res.media_type ? repo.parseType(res.media_type) : null);
-        repo.setStatus(res.status ? repo.parseStatus(res.status) : null);
-        repo.setSeason(res.season ? repo.parseSeason(res.season) : null);
-        repo.setRating(res.rating ? repo.parseRating(res.rating) : null);
+        repo.setType(res.media_type ? ANIME_TYPE_ENUM.safeParse(res.media_type).data ?? null : null);
+        repo.setStatus(res.status ? ANIME_STATUS_ENUM.safeParse(res.status).data ?? null : null);
+        repo.setSeason(res.season ? ANIME_SEASON_ENUM.safeParse(res.season).data ?? null : null);
+        repo.setRating(res.rating ? ANIME_RATING_ENUM.safeParse(res.rating).data ?? null : null);
 
         repo.setScore({ score: res.score, scoredBy: res.scored_by });
         repo.setYear(res.year);
 
         // Map genres
         const genres = mapHikkaGenres(res.genres);
-        if (genres.length) repo._setGenres(genres);
+        if (genres.length) repo.setGenres(genres);
 
         // Map schedule
         const schedule = mapHikkaSchedule(res.schedule);
-        if (schedule.length) repo._setSchedule(schedule);
+        if (schedule.length) repo.setSchedule(schedule);
       }
     } catch (e) {
       Logger.error(`[AnimeUpdateCrawler]: Hikka sync failed, skipping... [id: ${repo.document.id}]`, e);
@@ -280,15 +280,15 @@ class AnimeUpdateCrawlerClass {
 
         // Map studios
         const studios = mapJikanStudios(res.studios);
-        if (studios.length) repo._setStudios(studios);
+        if (studios.length) repo.setStudios(studios);
 
         // Map relations
         const relations = mapJikanRelations(res.relations);
-        if (relations.length) repo._setRelations(relations);
+        if (relations.length) repo.setRelations(relations);
 
         // Map episodes
         const jikanEpsRes = await JikanAPI.getAnimeEpisodeMeta(repo.document.mal_id);
-        if (jikanEpsRes.length) repo._setEpisodesMeta(mapJikanEpisodes(jikanEpsRes));
+        if (jikanEpsRes.length) repo.setEpisodesMeta(mapJikanEpisodes(jikanEpsRes));
 
         // Set synonyms
         repo.setTitle({ synonyms: [...repo.document.title_synonims, ...res.title_synonyms] });
@@ -348,7 +348,10 @@ class AnimeUpdateCrawlerClass {
               continue;
             }
 
-            const node = await repo.uploadPoster(buffer, conf.variables.INTERNAL_ID, authorId, !authorId ? poster.author : undefined);
+            const node = await repo.uploadPoster(buffer, {
+              actorId: conf.variables.INTERNAL_ID,
+              authorId: poster.author
+            });
 
             nodes.push(node);
           }
@@ -381,9 +384,8 @@ class AnimeUpdateCrawlerClass {
 
 
             const author = authors.find(el => el.hash === node!.pull_hash);
-            if (author) await repo.setHeroPosterAuthor(author.authorId);
 
-            await repo.setIsPosterHero(node.pull_hash, true);
+            await repo.setHeroPoster(node.pull_hash, true);
           }
         }
       }
@@ -448,7 +450,7 @@ class AnimeUpdateCrawlerClass {
 
         const content_season = getContentSeason(synonyms);
 
-        repo._set('content_season', content_season);
+        repo.setContentSeason(content_season);
       }
     } catch (e) {
       Logger.error(`[AnimeUpdateCrawler]: Misc update failed, skipping... [id: ${repo.document.id}]`, e);
@@ -456,7 +458,7 @@ class AnimeUpdateCrawlerClass {
 
 
 
-    repo.setSync('about_synced_at', getUTC().ISO);
+    repo.setSyncedAt(getUTC().ISO, 'about_synced_at');
 
     await repo.save();
 

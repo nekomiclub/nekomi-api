@@ -2,7 +2,7 @@
 import conf from '~/conf.js';
 import UserEntity, { CreateUserSchema, ICreateUserEntity, USER_LIB_TYPE_ENUM, USER_RESTRICTION_ENUM, UserEntityLib, UserEntityViewProgress, UserSchema, UserValidators, UserViewProgressSchema } from '~/domain/user.schema.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
-import AnimeRepository from '~/repositories/AnimeRepository.js';
+import AnimeRepository from '~/repositories/anime.repository.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import TeamRepository from '~/repositories/team.repository.js';
 import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
@@ -182,7 +182,7 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     // Validate input
     const { anime_id, dubber_id, episode, progress } = UserViewProgressSchema.omit({ updated_at: true }).parse(input);
 
-    const anime = await AnimeRepository.safeGetOne(anime_id);
+    const anime = await AnimeRepository.safeFindOne({ id: anime_id });
     if (!anime) throw new NekoError('sys:not_found', `Anime with id "${anime_id}" is not found`);
 
     const team = await TeamRepository.safeFindOne({ id: dubber_id });
@@ -224,7 +224,7 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     if (lib.anime_ids.includes(animeId)) return;
 
     // Ensure that anime document exists
-    const anime = await AnimeRepository.safeGetOne(animeId);
+    const anime = await AnimeRepository.findOne({ id: animeId });
     if (!anime) throw new NekoError('sys:not_found', `Anime with id "${animeId}" is not found`);
 
     lib.anime_ids.push(animeId);

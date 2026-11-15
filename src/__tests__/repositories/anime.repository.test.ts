@@ -396,6 +396,20 @@ describe('AnimeRepository', () => {
 
 
 
+  describe('setContentSeason', () => {
+    it('should set content season', async () => {
+      const repo = new AnimeRepositoryClass();
+
+      await repo.insertOne(makeInput({}));
+
+      repo.setContentSeason(2.1);
+
+      expect(repo.document.content_season).toBe(2.1);
+    });
+  });
+
+
+
   describe('setYear', () => {
     it('should set year', async () => {
       const repo = new AnimeRepositoryClass();

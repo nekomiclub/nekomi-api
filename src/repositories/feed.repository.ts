@@ -1,7 +1,7 @@
 import { DeleteResult } from 'mongodb';
 
 import { CreateFeedSchema, FeedEntity, FeedSchema, ICreateFeedEntitySchema } from '~/domain/feed.schema.js';
-import AnimeRepository from '~/repositories/AnimeRepository.js';
+import AnimeRepository from '~/repositories/anime.repository.js';
 import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
@@ -48,7 +48,7 @@ export class FeedRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     const existFeedDocument = await this.safeFindOne({ anime_id: parsed.anime_id });
     if (existFeedDocument) throw new NekoError('sys:already_exist', `Feed entity with anime_id "${parsed.anime_id}" is already exist`);
 
-    const existAnimeDocument = await AnimeRepository.safeGetOne(parsed.anime_id);
+    const existAnimeDocument = await AnimeRepository.safeFindOne({ id: parsed.anime_id });
     if (!existAnimeDocument) throw new NekoError('sys:not_found', `Anime entity with id "${parsed.anime_id}" is not found`);
 
     // === Insert documnent
