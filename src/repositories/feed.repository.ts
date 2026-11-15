@@ -30,6 +30,16 @@ export class FeedRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
 
+  async save() {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    await this._save();
+
+    Logger.debug(`[${this.RepositoryName}]: Document updated. [animeId=${this._doc.anime_id}]`);
+  }
+
+
+
   /** Insert single feed entity document. Will initialize repository document */
   async insertOne(input: ICreateFeedEntitySchema): Promise<RepositoryType> {
     const parsed = CreateFeedSchema.parse(input);

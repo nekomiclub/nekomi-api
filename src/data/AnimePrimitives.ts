@@ -4,6 +4,7 @@ import { registry } from '~/services/openapi/registry.js';
 
 
 
+/** @deprecated use ANIME_GENRE_ENUM instead */
 export enum ANIME_GENRE {
   ACTION = 'action',
   ADVENTURE = 'adventure',
@@ -50,10 +51,14 @@ export enum ANIME_GENRE {
   YURI = 'yuri'
 }
 
-registry.register('ANIME_GENRE_ENUM', z.enum(ANIME_GENRE));
+export const ANIME_GENRE_ENUM = z.enum(ANIME_GENRE);
+export type ANIME_GENRE_ENUM = z.infer<typeof ANIME_GENRE_ENUM>
+
+registry.register('ANIME_GENRE_ENUM', ANIME_GENRE_ENUM);
 
 
 
+/** @deprecated use ANIME_RATING_ENUM instead */
 export enum ANIME_RATING {
   G = 'g',
   PG = 'pg',
@@ -63,20 +68,28 @@ export enum ANIME_RATING {
   RX = 'rx'
 }
 
-registry.register('ANIME_RATING_ENUM', z.enum(ANIME_RATING));
+export const ANIME_RATING_ENUM = z.enum(ANIME_RATING);
+export type ANIME_RATING_ENUM = z.infer<typeof ANIME_RATING_ENUM>
+
+registry.register('ANIME_RATING_ENUM', ANIME_RATING_ENUM);
 
 
 
+/** @deprecated use ANIME_STATUS_ENUM instead */
 export enum ANIME_STATUS {
   FINISHED = 'finished',
   ONGOING = 'ongoing',
   ANNOUNCED = 'announced'
 }
 
-registry.register('ANIME_STATUS_ENUM', z.enum(ANIME_STATUS));
+export const ANIME_STATUS_ENUM = z.enum(ANIME_STATUS);
+export type ANIME_STATUS_ENUM = z.infer<typeof ANIME_STATUS_ENUM>
+
+registry.register('ANIME_STATUS_ENUM', ANIME_STATUS_ENUM);
 
 
 
+/** @deprecated use ANIME_SEASON_ENUM instead */
 export enum ANIME_SEASON {
   SUMMER = 'summer',
   FALL = 'fall',
@@ -84,10 +97,14 @@ export enum ANIME_SEASON {
   SPRING = 'spring'
 }
 
-registry.register('ANIME_SEASON_ENUM', z.enum(ANIME_SEASON));
+export const ANIME_SEASON_ENUM = z.enum(ANIME_SEASON);
+export type ANIME_SEASON_ENUM = z.infer<typeof ANIME_SEASON_ENUM>
+
+registry.register('ANIME_SEASON_ENUM', ANIME_SEASON_ENUM);
 
 
 
+/** @deprecated use ANIME_TYPE_ENUM instead */
 export enum ANIME_TYPE {
   TV = 'tv',
   OVA = 'ova',
@@ -97,7 +114,10 @@ export enum ANIME_TYPE {
   UNKNOWN = 'unknown'
 }
 
-registry.register('ANIME_TYPE_ENUM', z.enum(ANIME_TYPE));
+export const ANIME_TYPE_ENUM = z.enum(ANIME_TYPE);
+export type ANIME_TYPE_ENUM = z.infer<typeof ANIME_TYPE_ENUM>
+
+registry.register('ANIME_TYPE_ENUM', ANIME_TYPE_ENUM);
 
 
 

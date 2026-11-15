@@ -1,6 +1,7 @@
 import z from 'zod';
 
-import { ANIME_GENRE, ANIME_RATING, ANIME_SEASON, ANIME_STATUS, ANIME_TYPE, AnimeDescribedRecord, AnimeNamedRecordSchema } from '~/data/AnimePrimitives.js';
+import { ANIME_GENRE_ENUM, ANIME_RATING_ENUM, ANIME_SEASON_ENUM, ANIME_STATUS_ENUM, ANIME_TYPE_ENUM, AnimeDescribedRecord, AnimeNamedRecordSchema } from '~/data/AnimePrimitives.js';
+import { zISO } from '~/interfaces/types.js';
 
 /* --------------------- */
 /* Poster & Screenshots  */
@@ -89,7 +90,7 @@ export const AnimeEpisodeSchema = z.object({
 
 export const AnimeScheduleSchema = z.object({
   episode: z.number(),
-  airing_at: z.string(),
+  airing_at: zISO,
 }).openapi('AnimeSchedule');
 
 /* --------------------- */
@@ -98,7 +99,6 @@ export const AnimeScheduleSchema = z.object({
 
 export const AnimeSchema = z.object({
   id: z.string(),
-
   mal_id: z.number().nullable(),
   imdb_id: z.string().nullable(),
 
@@ -107,6 +107,7 @@ export const AnimeSchema = z.object({
 
   posters: AnimePosterNodeSchema.array(),
 
+  /** @deprecated */
   hero_poster_author: z.string().nullable(),
 
   year: z.number().nullable(),
@@ -118,6 +119,7 @@ export const AnimeSchema = z.object({
   title_en: z.string().nullable(),
   title_ua: z.string().nullable(),
 
+  /** @todo rename to synonyms */
   title_synonims: z.string().array(),
 
   synopsis_en: z.string().nullable(),
@@ -136,21 +138,22 @@ export const AnimeSchema = z.object({
 
   episodes_meta: AnimeEpisodeSchema.array(),
 
+  /** @deprecated */
   ashdi_url: z.string().nullable(),
 
-  genres: z.nativeEnum(ANIME_GENRE).openapi('ANIME_GENRE_ENUM').array(),
-  rating: z.nativeEnum(ANIME_RATING).openapi('ANIME_RATING_ENUM').nullable(),
-  status: z.nativeEnum(ANIME_STATUS).openapi('ANIME_STATUS_ENUM').nullable(),
-  season: z.nativeEnum(ANIME_SEASON).openapi('ANIME_SEASON_ENUM').nullable(),
-  type: z.nativeEnum(ANIME_TYPE).openapi('ANIME_TYPE_ENUM').nullable(),
+  genres: ANIME_GENRE_ENUM.array(),
+  rating: ANIME_RATING_ENUM.nullable(),
+  status: ANIME_STATUS_ENUM.nullable(),
+  season: ANIME_SEASON_ENUM.nullable(),
+  type: ANIME_TYPE_ENUM.nullable(),
 
   content_season: z.number().nullable(),
 
-  updated_at: z.string(),
-  created_at: z.string(),
+  updated_at: zISO,
+  created_at: zISO,
 
-  about_synced_at: z.string().nullable(),
-  episodes_synced_at: z.string().nullable(),
+  about_synced_at: zISO.nullable(),
+  episodes_synced_at: zISO.nullable(),
 
   is_DMCA_restricted: z.boolean().optional(),
 });
@@ -209,7 +212,7 @@ export const AnimeMinifiedSchema = AnimeSchema.pick({
 
 export const AnimeExtendedSchema = AnimeMinifiedSchema.extend({
   year: z.number().nullable(),
-  short_synopsys: z.string().optional(),
+  short_synopsis: z.string().optional(),
   subtitle: z.string().nullish(),
   type: AnimeNamedRecordSchema.optional(),
   season: AnimeNamedRecordSchema.optional(),
@@ -233,29 +236,54 @@ export const AnimeSearchResultSchema = AnimeSchema.pick({
 }).openapi('AnimeSearchResult');
 
 /* --------------------- */
+/* Repository schemas    */
+/* --------------------- */
+
+const l = {
+  MAX_TITLE_LENGTH: 256,
+  MAX_SYNONIMS: 20,
+  MAX_SLUG_LENGTH: 384,
+  MAX_SYNOPSIS_LENGTH: 5000,
+  MAX_SCORE: 10,
+};
+
+export const AnimeValidators = {
+  limits: l,
+
+  title: z.string().max(l.MAX_TITLE_LENGTH).optional(),
+  synonyms: z.string().max(l.MAX_TITLE_LENGTH).array().max(l.MAX_SYNONIMS),
+};
+
+export const CreateAnimeSchema = z.object({
+
+});
+
+/* --------------------- */
 /* Inferred types        */
 /* --------------------- */
 
-export type IAnimePosterNode = z.infer<typeof AnimePosterNodeSchema>
-export type IAnimePosterNodePublic = z.infer<typeof AnimePosterNodePublicSchema>
-export type IAnimeScreenshotNode = z.infer<typeof AnimeScreenshotNodeSchema>
-export type IAnimeScreenshotNodePublic = z.infer<typeof AnimeScreenshotNodePublicSchema>
+export type AnimePosterNode = z.infer<typeof AnimePosterNodeSchema>
+export type AnimeEntityPosterNodePublic = z.infer<typeof AnimePosterNodePublicSchema>
+export type AnimeScreenshotNode = z.infer<typeof AnimeScreenshotNodeSchema>
+export type AnimeScreenshotNodePublic = z.infer<typeof AnimeScreenshotNodePublicSchema>
 
-export type IAnimeRelation = z.infer<typeof AnimeRelationSchema>
-export type IAnimeStudio = z.infer<typeof AnimeStudioSchema>
+export type AnimeRelation = z.infer<typeof AnimeRelationSchema>
+export type AnimeStudio = z.infer<typeof AnimeStudioSchema>
 
-export type IAnimePlayerVOD = z.infer<typeof AnimePlayerVODSchema>
-export type IAnimePlayerTeam = z.infer<typeof AnimePlayerTeamSchema>
-export type IAnimePlayer = z.infer<typeof AnimePlayerSchema>
+export type AnimePlayerVOD = z.infer<typeof AnimePlayerVODSchema>
+export type AnimePlayerTeam = z.infer<typeof AnimePlayerTeamSchema>
+export type AnimePlayer = z.infer<typeof AnimePlayerSchema>
 
-export type IAnimeEpisode = z.infer<typeof AnimeEpisodeSchema>
-export type IAnimeSchedule = z.infer<typeof AnimeScheduleSchema>
+export type AnimeEpisode = z.infer<typeof AnimeEpisodeSchema>
+export type AnimeSchedule = z.infer<typeof AnimeScheduleSchema>
 
-export type IAnime = z.infer<typeof AnimeSchema>
-export type IAnimeMinified = z.infer<typeof AnimeMinifiedSchema>
-export type IAnimeExtended = z.infer<typeof AnimeExtendedSchema>
-export type IAnimeSearchResult = z.infer<typeof AnimeSearchResultSchema>
+export type AnimeEntity = z.infer<typeof AnimeSchema>
+export type AnimeMinified = z.infer<typeof AnimeMinifiedSchema>
+export type AnimeExtended = z.infer<typeof AnimeExtendedSchema>
+export type AnimeSearchResult = z.infer<typeof AnimeSearchResultSchema>
+
+export type ICreateAnimeEntity = z.infer<typeof CreateAnimeSchema>
 
 
 
-export default IAnime;
+export default AnimeEntity;

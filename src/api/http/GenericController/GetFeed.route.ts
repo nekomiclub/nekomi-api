@@ -78,13 +78,13 @@ const endpoint = HandleRequest(async (req, res) => {
         const anime = heroAnimeDocuments.find(anime => hero.anime_id === anime.id);
         if (!anime) return undefined;
 
-        const synopsys = anime.synopsis_ua ?? anime.synopsis_en;
+        const synopsis = anime.synopsis_ua ?? anime.synopsis_en;
 
         return {
           id: anime.id,
           slug: anime.slug,
           title: anime.title_ua ?? anime.title_en ?? 'Untitled',
-          synopsys: synopsys && removeMarkdown(synopsys),
+          synopsis: synopsis && removeMarkdown(synopsis),
           poster: anime.posters.find(el => el.is_hero)?.original ?? anime.posters[0]?.original ?? conf.variables.default_anime_poster_url,
           cover: hero.cover_url,
           video: hero.video_url,

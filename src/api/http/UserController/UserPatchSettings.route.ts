@@ -154,7 +154,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
 
-  await repo._save();
+  await repo.save();
 
   return res.status(200).json(SendResponse({
     ok: true,

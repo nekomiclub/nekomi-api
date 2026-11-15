@@ -18,7 +18,7 @@ export const FeedHydratedSchema = z.object({
   id: z.string(),
   slug: z.string(),
   title: z.string(),
-  synopsys: z.string().nullish(),
+  synopsis: z.string().nullish(),
 
   poster: z.url(),
   cover: z.url(),

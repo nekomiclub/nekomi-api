@@ -62,3 +62,8 @@ export const zBoolean = z.preprocess((value) => {
   if (value === 'false') return false;
   return value;
 }, z.boolean());
+
+
+
+/** Zod iso with  */
+export const zISO = z.union([z.iso.date(), z.iso.datetime()]);

@@ -30,7 +30,7 @@ const makeEntity = (overrides: Partial<RoleEntity> = {}): RoleEntity => ({
   ...overrides,
 }) satisfies RoleEntity;
 
-const makeInput = (overrides: Partial<ICreateRoleEntity> = {}): ICreateRoleEntity => ({
+const makeInput = (overrides: Partial<ICreateRoleEntity> = {}) => ({
   name: 'name',
   ...overrides,
 }) satisfies ICreateRoleEntity;
@@ -97,7 +97,7 @@ describe('RoleRepository', () => {
       // Internal document should include added permission
       expect(repo.document.permissions).includes(ROLE_PERMISSION_ENUM.enum.ABSOLUTE);
 
-      await repo._save();
+      await repo.save();
 
       // Internal document should replace database document
       expect((await repo.findOne({ id: result.id })).permissions).includes(ROLE_PERMISSION_ENUM.enum.ABSOLUTE);
@@ -172,7 +172,7 @@ describe('RoleRepository', () => {
 
       repo.appendPermission('sys:absolute');
 
-      await repo._save();
+      await repo.save();
 
       console.log(role1.slug, role2.slug);
 

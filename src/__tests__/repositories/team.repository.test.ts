@@ -26,7 +26,7 @@ const entities = () => getDb().collection('teams');
 
 const id = 'team-1';
 
-const makeEntity = (overrides: Partial<TeamEntity> = {}): TeamEntity => ({
+const makeEntity = (overrides: Partial<TeamEntity> = {}) => ({
   id,
   name: 'team 123',
   slug: 'team-123',
@@ -45,7 +45,7 @@ const makeEntity = (overrides: Partial<TeamEntity> = {}): TeamEntity => ({
   ...overrides,
 }) satisfies TeamEntity;
 
-const makeInput = (overrides: Partial<ICreateTeamEntity> = {}): ICreateTeamEntity => ({
+const makeInput = (overrides: Partial<ICreateTeamEntity> = {}) => ({
   name: 'name',
   ...overrides,
 }) satisfies ICreateTeamEntity;
@@ -162,7 +162,7 @@ describe('TeamRepository', () => {
       await repo.setName('супер адмін');
 
       expect(repo.document.name).toBe('супер адмін');
-      expect(repo.document.slug).not.toBe('super-admin');
+      expect(repo.document.slug).toMatch(/super-admin-.{6}/);
     });
 
 
@@ -179,7 +179,7 @@ describe('TeamRepository', () => {
       )).rejects.toThrow(ZodError);
 
       // Invalid schema
-      await expect(repo.setName('a'.repeat(TeamValidators.limits.NAME_MAX_LENGTH + 1)))
+      await expect(repo.setName('a'.repeat(TeamValidators.limits.MAX_NAME_LENGTH + 1)))
         .rejects.toThrow(ZodError);
     });
   });
@@ -223,7 +223,7 @@ describe('TeamRepository', () => {
       )).toThrow(ZodError);
 
       // Invalid schema
-      expect(() => repo.setAbout('a'.repeat(TeamValidators.limits.ABOUT_TEXT_MAX_LENGTH + 1)))
+      expect(() => repo.setAbout('a'.repeat(TeamValidators.limits.MAX_ABOUT_LENGTH + 1)))
         .toThrow(ZodError);
     });
   });
@@ -259,7 +259,7 @@ describe('TeamRepository', () => {
       )).toThrow(ZodError);
 
       // Invalid schema
-      expect(() => repo.setSocialLink('instagram', 'a'.repeat(TeamValidators.limits.LINK_MAX_LENGTH + 1)))
+      expect(() => repo.setSocialLink('instagram', 'a'.repeat(TeamValidators.limits.MAX_LINK_LENGTH + 1)))
         .toThrow(ZodError);
 
       // TODO: Add invalid domain check (set instagram but url target to youtube)
@@ -297,7 +297,7 @@ describe('TeamRepository', () => {
       )).toThrow(ZodError);
 
       // Invalid schema
-      expect(() => repo.setSupportLink('diaka', 'a'.repeat(TeamValidators.limits.LINK_MAX_LENGTH + 1)))
+      expect(() => repo.setSupportLink('diaka', 'a'.repeat(TeamValidators.limits.MAX_LINK_LENGTH + 1)))
         .toThrow(ZodError);
 
       // TODO: Add invalid domain check (set diaka but url target to youtube)

@@ -16,7 +16,7 @@ export default function createId() {
 
 /** Create tiny id */
 export function createNanoId(length?: number) {
-  return nanoid(length ?? 8).replaceAll('_', 'u').replaceAll('-', 'd');
+  return nanoid(length ?? 8).replaceAll('_', 'u').replaceAll('-', 'd').toLowerCase();
 }
 
 

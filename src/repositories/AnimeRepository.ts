@@ -3,7 +3,7 @@ import mongoose, { Schema } from 'mongoose';
 import { NekomiUploadService } from '~/api/external/nekomi-upload-service.js';
 import conf, { isTesting } from '~/conf.js';
 import { ANIME_GENRE, ANIME_RATING, ANIME_SEASON, ANIME_STATUS, ANIME_TYPE } from '~/data/AnimePrimitives.js';
-import IAnime, { IAnimeEpisode, IAnimePosterNode, IAnimeRelation, IAnimeSchedule, IAnimeScreenshotNode, IAnimeStudio } from '~/domain/anime.schema.js';
+import AnimeEntity, { AnimeEpisode, AnimePosterNode, AnimeRelation, AnimeSchedule, AnimeScreenshotNode, AnimeStudio } from '~/domain/anime.schema.js';
 import { asAnimeId, ISODateString } from '~/interfaces/BrandedIds.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
 import { RepositoryQueriesType } from '~/interfaces/types.js';
@@ -14,14 +14,13 @@ import Logger from '~/services/LoggerService.js';
 import createId, { createNanoId } from '~/utils/create-id.js';
 import createSlug from '~/utils/create-slug.js';
 import { getUTC, trimString } from '~/utils/utils.js';
-import AnimeValidators from '~/utils/validators/anime-validators.js';
 
 import UnifiedRepositoryClass, { UnifiedModelClass } from './UnifiedRepository.js';
 
 
 
 /** Repository type. Reffers to the model interface */
-type RepositoryType = IAnime;
+type RepositoryType = AnimeEntity;
 
 const queries = (query: string): RepositoryQueriesType<RepositoryType> => {
   const queries: object[] = [{ id: query }, { slug: query }, { imdb_id: query }];
@@ -125,7 +124,7 @@ interface ISetScoreProps {
 
 
 
-export const DefaultAnimePoster: IAnimePosterNode = {
+export const DefaultAnimePoster: AnimePosterNode = {
   small: conf.variables.default_anime_poster_url,
   medium: conf.variables.default_anime_poster_url,
   original: conf.variables.default_anime_poster_url,
@@ -136,7 +135,7 @@ export const DefaultAnimePoster: IAnimePosterNode = {
 
 
 
-/** Bare model implementation */
+/** Bare model implementation @deprecated */
 export class AnimeModel extends UnifiedModelClass<RepositoryType> {
   constructor() {
     super(model, queries);
@@ -165,6 +164,7 @@ export class AnimeModel extends UnifiedModelClass<RepositoryType> {
 
 
 
+/** @deprecated */
 export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType> {
   constructor(props?: IConstructorProps) {
     super(model, queries);
@@ -364,7 +364,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
   setYear(year: number | null) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
-    if (year !== null) AnimeValidators.year.parse(year);
+    // if (year !== null) AnimeValidators.year.parse(year);
 
     this._set('year', year);
   }
@@ -380,7 +380,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     if (episodes === 0 || episodes === null) episodes = null;
-    else AnimeValidators.episodes.parse(episodes);
+    // else AnimeValidators.episodes.parse(episodes);
 
     this._set('episodes_total', episodes);
   }
@@ -396,7 +396,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     if (episodes === 0 || episodes === null) episodes = null;
-    else AnimeValidators.episodes.parse(episodes);
+    // else AnimeValidators.episodes.parse(episodes);
 
     this._set('episodes_released', episodes);
   }
@@ -417,7 +417,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
       if (value?.length) {
         value = trimString(value);
 
-        AnimeValidators.title.parse(value);
+        // AnimeValidators.title.parse(value);
       }
 
       this._set(key, value);
@@ -432,7 +432,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
     if (synonyms?.length) {
       synonyms = synonyms.map(synonym => trimString(synonym));
 
-      AnimeValidators.titleSynonims.parse(synonyms);
+      // AnimeValidators.titleSynonims.parse(synonyms);
 
       this._set('title_synonims', synonyms);
     }
@@ -452,7 +452,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
       if (synopsis_en) {
         synopsis_en = trimString(synopsis_en);
 
-        AnimeValidators.synopsis.parse(synopsis_en);
+        // AnimeValidators.synopsis.parse(synopsis_en);
       }
 
       this._set('synopsis_en', synopsis_en);
@@ -462,7 +462,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
       if (synopsis_ua) {
         synopsis_ua = trimString(synopsis_ua);
 
-        AnimeValidators.synopsis.parse(synopsis_ua);
+        // AnimeValidators.synopsis.parse(synopsis_ua);
       }
 
       this._set('synopsis_ua', synopsis_ua);
@@ -480,13 +480,13 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     if (score) {
-      AnimeValidators.score.parse(score);
+      // AnimeValidators.score.parse(score);
 
       this._set('score', Number(score.toFixed(2)));
     }
 
     if (scoredBy) {
-      AnimeValidators.scoredBy.parse(scoredBy);
+      // AnimeValidators.scoredBy.parse(scoredBy);
 
       this._set('scored_by', Number(scoredBy.toFixed(0)));
     }
@@ -519,7 +519,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
    * 
    * ! Must be refactored into append/remove methods after 3.0.0
    */
-  _setRelations(relations: IAnimeRelation[] | null) {
+  _setRelations(relations: AnimeRelation[] | null) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     if (relations === null) relations = [];
@@ -556,7 +556,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
    * 
    * ! Must be refactored into append/remove methods after 3.0.0
    */
-  _setStudios(studios: IAnimeStudio[] | null) {
+  _setStudios(studios: AnimeStudio[] | null) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     if (studios === null) studios = [];
@@ -572,7 +572,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
    * ! Must be refactored into append/remove methods after 3.0.0
    * @tested
    */
-  _setSchedule(schedule: IAnimeSchedule[]) {
+  _setSchedule(schedule: AnimeSchedule[]) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     this._set('schedule', schedule);
@@ -706,7 +706,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
    * 
    * ! Must be refactored into append/remove methods after 3.0.0
    */
-  _setEpisodesMeta(eps: IAnimeEpisode[]) {
+  _setEpisodesMeta(eps: AnimeEpisode[]) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     this._set('episodes_meta', eps);
@@ -736,7 +736,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
    * @autosave
    * @testing
    */
-  async uploadPoster(buffer: Buffer, uploaderId: string, authorId: string | null, _unprocessedAuthorName?: string): Promise<IAnimePosterNode> {
+  async uploadPoster(buffer: Buffer, uploaderId: string, authorId: string | null, _unprocessedAuthorName?: string): Promise<AnimePosterNode> {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     const { objects } = await NekomiUploadService.uploadFile({ buffer, type: NUS_UPLOAD_TYPE.PHOTO_POSTER_SOURCE, uploaderId });
@@ -747,7 +747,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
 
     if (!poster || !posterM || !posterS) throw new NekoError('nus:object_not_found', `poster: ${Boolean(poster)}; posterM: ${Boolean(posterM)}; posterS: ${Boolean(posterS)}`);
 
-    const node: IAnimePosterNode = {
+    const node: AnimePosterNode = {
       original: poster.url,
       medium: posterM.url,
       small: posterS.url,
@@ -820,7 +820,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
    * @autosave
    * @testing
    */
-  async uploadScreenshot(buffer: Buffer, uploaderId: string): Promise<IAnimeScreenshotNode> {
+  async uploadScreenshot(buffer: Buffer, uploaderId: string): Promise<AnimeScreenshotNode> {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     const { objects } = await NekomiUploadService.uploadFile({ buffer, type: NUS_UPLOAD_TYPE.PHOTO_SCREENSHOT_SOURCE, uploaderId });
@@ -830,7 +830,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
 
     if (!screenshot || !screenshotM) throw new NekoError('nus:object_not_found', `screenshot: ${Boolean(screenshot)}; screenshotM: ${Boolean(screenshotM)}`);
 
-    const node: IAnimeScreenshotNode = {
+    const node: AnimeScreenshotNode = {
       pull_hash: screenshot.hash,
       original: screenshot.url,
       preview: screenshotM.url,
@@ -873,7 +873,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
    * 
    * @tested
    */
-  setSync(key: keyof Pick<IAnime, 'episodes_synced_at' | 'about_synced_at'>, ts: ISODateString | null) {
+  setSync(key: keyof Pick<AnimeEntity, 'episodes_synced_at' | 'about_synced_at'>, ts: ISODateString | null) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     this._set(key, ts);
@@ -907,7 +907,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
    * 
    * @tested cumulative
    */
-  protected setTypedValue(value: string | null, key: keyof Pick<IAnime, 'rating' | 'type' | 'status' | 'season'>) {
+  protected setTypedValue(value: string | null, key: keyof Pick<AnimeEntity, 'rating' | 'type' | 'status' | 'season'>) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     this._set(key, value as any);
@@ -916,6 +916,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
 
 
 
+/** @deprecated */
 const AnimeRepository = new AnimeRepositoryClass();
 
 export default AnimeRepository;

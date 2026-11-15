@@ -2,7 +2,7 @@ import z from 'zod';
 
 import conf from '~/conf.js';
 import { AnimeDescribedGenres, AnimeDescribedRatings, AnimeNamedSeasons, AnimeNamedStatuses, AnimeNamedTypes } from '~/data/AnimePrimitives.js';
-import { AnimeMinifiedSchema, AnimePosterNodeSchema, AnimePublicSchema, AnimeScreenshotNodePublicSchema, IAnimeMinified, IAnimeScreenshotNodePublic } from '~/domain/anime.schema.js';
+import { AnimeMinified, AnimeMinifiedSchema, AnimePosterNodeSchema, AnimePublicSchema, AnimeScreenshotNodePublic, AnimeScreenshotNodePublicSchema } from '~/domain/anime.schema.js';
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
 import { AnimeRepositoryClass } from '~/repositories/AnimeRepository.js';
 import DTS from '~/services/DataTransferService.js';
@@ -39,7 +39,7 @@ const RequestParamsSchema = z.object({
 });
 
 const RequestQuerySchema = z.object({
-  drop_synopsis_markdown: zBoolean.optional().describe('Drop synopsys makrdown. @default true'),
+  drop_synopsis_markdown: zBoolean.optional().describe('Drop synopsis makrdown. @default true'),
   is_extended: zBoolean.optional().describe('Get anime business-data (relations, screenshots). @requires Authorization (API Key)'),
   get_episodes: zBoolean.optional().describe('Get anime episodes. @requires Authorization (API Key)'),
 });
@@ -112,9 +112,9 @@ const endpoint = HandleRequest(async (req, res) => {
   if (is_extended && isEligible(`is_extended`, await checkAPIKey(req, isAPIKeyValid))) {
     // Append anime_extended
     const relationsResults = await repo.getMany({ mal_id: { $in: repo.document.relations.map(el => el.mal_id) } });
-    const relations: IAnimeMinified[] = relationsResults.map(el => DTS.toAnimeMinified(el));
+    const relations: AnimeMinified[] = relationsResults.map(el => DTS.toAnimeMinified(el));
 
-    const screenshots: IAnimeScreenshotNodePublic[] = repo.document.screenshots.map(el => AnimeScreenshotNodePublicSchema.parse(el));
+    const screenshots: AnimeScreenshotNodePublic[] = repo.document.screenshots.map(el => AnimeScreenshotNodePublicSchema.parse(el));
 
     anime_extended = AnimeExtendedSchema.parse({
       posters: repo.document.posters,

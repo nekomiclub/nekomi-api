@@ -69,7 +69,7 @@ export default class SessionService extends UserRepositoryClass {
 
     this._doc.sessions.push(session);
 
-    await this._save();
+    await this.save();
 
     return { token, session };
   }
@@ -99,7 +99,7 @@ export default class SessionService extends UserRepositoryClass {
       if (isDevelopment) Logger.verbose(`[${this.RepositoryName}]: Session continued. [userId=${this._doc.id};till=${newExpires}]`);
     }
 
-    await this._save();
+    await this.save();
 
 
 

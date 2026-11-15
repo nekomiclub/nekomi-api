@@ -5,7 +5,7 @@ import { AshdiAPI } from '~/api/external/ashdi.api.js';
 import { MoonanimeAPI } from '~/api/external/moonanime.api.js';
 import { ANIME_STATUS } from '~/data/AnimePrimitives.js';
 import { ADMIN_SLUG_ENUM, AdminEntityTeamMapData } from '~/domain/admin.schema.js';
-import { IAnimePlayer, IAnimePlayerTeam, IAnimePlayerVOD } from '~/domain/anime.schema.js';
+import { AnimePlayer, AnimePlayerTeam, AnimePlayerVOD } from '~/domain/anime.schema.js';
 import { AnimeId, asTeamId, TeamId } from '~/interfaces/BrandedIds.js';
 import { AshdiPlType, IAshdiEpisode, IAshdiSeason } from '~/interfaces/external-api/IAshdi.api.js';
 import { ArgumentTypes } from '~/interfaces/types.js';
@@ -104,7 +104,7 @@ class AnimePlayerPlayerClass extends AnimeModel {
 
 
     // *=== Assign mixed teams
-    const mixed: ({ subtitles: boolean } & IAnimePlayerTeam)[] = [];
+    const mixed: ({ subtitles: boolean } & AnimePlayerTeam)[] = [];
 
     for (const slug in mapped) {
       const episodes = mapped[slug];
@@ -160,11 +160,11 @@ class AnimePlayerPlayerClass extends AnimeModel {
 
 
     // *=== Append episodes
-    const player: IAnimePlayer = { dubbed: [], subbed: [] };
+    const player: AnimePlayer = { dubbed: [], subbed: [] };
 
     mixed.forEach(mixed => {
-      const team = DTS.excludeKeys(mixed, ['subtitles']) as IAnimePlayerTeam;
-      const type: keyof IAnimePlayer = mixed.subtitles ? 'subbed' : 'dubbed';
+      const team = DTS.excludeKeys(mixed, ['subtitles']) as AnimePlayerTeam;
+      const type: keyof AnimePlayer = mixed.subtitles ? 'subbed' : 'dubbed';
       const existTeam = this.document!.player[type].find(el => el.id === team.id);
 
 
@@ -208,14 +208,14 @@ class AnimePlayerPlayerClass extends AnimeModel {
 
 
 
-    function _setVodUrl(vod: IAnimePlayerVOD, key: keyof Pick<IAnimePlayerVOD, 'ashdi_vod' | 'moonanime_vod' | 'tortuga_vod'>, url: string) {
+    function _setVodUrl(vod: AnimePlayerVOD, key: keyof Pick<AnimePlayerVOD, 'ashdi_vod' | 'moonanime_vod' | 'tortuga_vod'>, url: string) {
       // TODO: Send "new_episode" event for each provider
 
       vod[key] = url;
     }
 
-    function _sortEpisodes(teams: IAnimePlayerTeam[]): IAnimePlayerTeam[] {
-      const sorted: IAnimePlayerTeam[] = [];
+    function _sortEpisodes(teams: AnimePlayerTeam[]): AnimePlayerTeam[] {
+      const sorted: AnimePlayerTeam[] = [];
 
       teams.forEach(team => {
         team.vods.sort((a, b) => {

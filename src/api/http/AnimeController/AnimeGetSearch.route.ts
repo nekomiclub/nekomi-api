@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import IAnime, { AnimeSearchResultSchema, IAnimeSearchResult } from '~/domain/anime.schema.js';
+import AnimeEntity, { AnimeSearchResult,AnimeSearchResultSchema } from '~/domain/anime.schema.js';
 import { AnimeRepositoryClass } from '~/repositories/AnimeRepository.js';
 import DTS from '~/services/DataTransferService.js';
 import { Middleware } from '~/services/MiddlewareService.js';
@@ -47,9 +47,9 @@ registry.registerPath({
  */
 const endpoint = HandleRequest(async (req, res) => {
   const repo = new AnimeRepositoryClass();
-  const { results: raw, pagination } = await RequestSearch<IAnime>(req, repo, AnimeSearch);
+  const { results: raw, pagination } = await RequestSearch<AnimeEntity>(req, repo, AnimeSearch);
 
-  const results: IAnimeSearchResult[] = raw.map(result => DTS.toAnimeSearchResult(result));
+  const results: AnimeSearchResult[] = raw.map(result => DTS.toAnimeSearchResult(result));
 
 
 

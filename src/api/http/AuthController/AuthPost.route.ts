@@ -119,7 +119,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
   const { token: sessionToken, session: sessionData } = await session.open({ is_limited: !isUserNew });
 
-  await session._save();
+  await session.save();
 
   await setSessionCookie(sessionToken, res);
 

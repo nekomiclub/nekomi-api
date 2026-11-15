@@ -33,6 +33,16 @@ export class RoleRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
 
+  async save() {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    await this._save();
+
+    Logger.debug(`[${this.RepositoryName}]: Document updated. [id=${this._doc.id}]`);
+  }
+
+
+
   /** Insert single role entity document. Will initialize repository document */
   async insertOne(input: ICreateRoleEntity): Promise<RepositoryType> {
     const parsed = CreateRoleSchema.parse(input) as ICreateRoleEntity;

@@ -32,7 +32,7 @@ const entities = () => getDb().collection('users');
 const id = 'user-1';
 const username = 'nekomi';
 
-const makeEntity = (overrides: Partial<UserEntity> = {}): UserEntity => ({
+const makeEntity = (overrides: Partial<UserEntity> = {}) => ({
   id,
   avatar: conf.variables.default_avatar_url,
   cover: conf.variables.default_user_cover_url,
@@ -53,7 +53,7 @@ const makeEntity = (overrides: Partial<UserEntity> = {}): UserEntity => ({
   ...overrides,
 }) satisfies UserEntity;
 
-const makeInput = (overrides: Partial<ICreateUserEntity> = {}): ICreateUserEntity => ({
+const makeInput = (overrides: Partial<ICreateUserEntity> = {}) => ({
   username,
   email: 'email@nekomi.club',
   ...overrides,

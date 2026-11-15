@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { AnimeMinifiedSchema, IAnimeMinified } from '~/domain/anime.schema.js';
+import { AnimeMinified,AnimeMinifiedSchema } from '~/domain/anime.schema.js';
 import { UserLibSchema, UserMinifiedSchema } from '~/domain/user.schema.js';
 import AnimeRepository from '~/repositories/AnimeRepository.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
@@ -71,7 +71,7 @@ const endpoint = HandleRequest(async (req, res) => {
   }
 
   const documents = await AnimeRepository.getMany({ id: { $in: lib.anime_ids } });
-  const catalog: IAnimeMinified[] = documents.map(el => DTS.toAnimeMinified(el));
+  const catalog: AnimeMinified[] = documents.map(el => DTS.toAnimeMinified(el));
 
   const libs = await parseUserLibs(req, repo.document);
   const user = DTS.toUserMinified(repo.document);

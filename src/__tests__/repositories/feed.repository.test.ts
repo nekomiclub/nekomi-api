@@ -30,7 +30,7 @@ const entities = () => getDb().collection('feeds');
 
 const anime_id = 'anime-1';
 
-const makeInput = (overrides: Partial<ICreateFeedEntitySchema> = {}): ICreateFeedEntitySchema => ({
+const makeInput = (overrides: Partial<ICreateFeedEntitySchema> = {}) => ({
   anime_id,
   cover_url: 'https://example.com',
   video_url: 'https://example.com',

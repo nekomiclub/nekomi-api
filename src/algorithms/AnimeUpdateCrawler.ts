@@ -7,7 +7,7 @@ import { IdsMoeAPI } from '~/api/external/idsmoe.api.js';
 import { JikanAPI } from '~/api/external/jikan.api.js';
 import conf from '~/conf.js';
 import { ANIME_GENRE, ANIME_SEASON } from '~/data/AnimePrimitives.js';
-import IAnime, { IAnimeEpisode, IAnimePosterNode, IAnimeRelation, IAnimeSchedule, IAnimeStudio } from '~/domain/anime.schema.js';
+import AnimeEntity, { AnimeEpisode, AnimePosterNode, AnimeRelation, AnimeSchedule, AnimeStudio } from '~/domain/anime.schema.js';
 import { AnimeId, ISODateString } from '~/interfaces/BrandedIds.js';
 import { IHikkaGenre, IHikkaScheduleItem } from '~/interfaces/external-api/IHikka.api.js';
 import { IJikanAnimeEpisode, IJikanMalEntity, IJikanRelation } from '~/interfaces/external-api/IJikan.api.js';
@@ -228,7 +228,7 @@ class AnimeUpdateCrawlerClass {
 
 
 
-  async syncAnimeDocument(id: AnimeId): Promise<IAnime> {
+  async syncAnimeDocument(id: AnimeId): Promise<AnimeEntity> {
     await getCache();
     await awaitCache();
 
@@ -326,7 +326,7 @@ class AnimeUpdateCrawlerClass {
 
         if (posters?.length) {
           const postersOld = repo.document?.posters ?? [];
-          const nodes: IAnimePosterNode[] = [];
+          const nodes: AnimePosterNode[] = [];
           const authors: { authorId: string, hash: string }[] = [];
 
 
@@ -369,7 +369,7 @@ class AnimeUpdateCrawlerClass {
           // Define hero poster
           if (!nodes.some(el => el.is_hero)) {
             const uaposters = authors.find(el => el.authorId === UAPOSTERS_AUTHOR_MAP['uaposters']);
-            let node: IAnimePosterNode | undefined;
+            let node: AnimePosterNode | undefined;
 
             // Prioritize hero poster from uaposters
             if (uaposters) {
@@ -513,8 +513,8 @@ function mapHikkaGenres(input: IHikkaGenre[]): ANIME_GENRE[] {
   return genres;
 }
 
-function mapHikkaSchedule(input: IHikkaScheduleItem[]): IAnimeSchedule[] {
-  const schedule: IAnimeSchedule[] = [];
+function mapHikkaSchedule(input: IHikkaScheduleItem[]): AnimeSchedule[] {
+  const schedule: AnimeSchedule[] = [];
 
   input.forEach(item => {
     schedule.push({ episode: item.episode, airing_at: getUTC(item.airing_at * 1000).ISO });
@@ -523,16 +523,16 @@ function mapHikkaSchedule(input: IHikkaScheduleItem[]): IAnimeSchedule[] {
   return schedule;
 }
 
-function mapJikanStudios(input: IJikanMalEntity[]): IAnimeStudio[] {
-  const studios: IAnimeStudio[] = [];
+function mapJikanStudios(input: IJikanMalEntity[]): AnimeStudio[] {
+  const studios: AnimeStudio[] = [];
 
   input.forEach(item => studios.push({ mal_id: item.mal_id, name: item.name }));
 
   return studios;
 }
 
-function mapJikanRelations(input: IJikanRelation[]): IAnimeRelation[] {
-  const relations: IAnimeRelation[] = [];
+function mapJikanRelations(input: IJikanRelation[]): AnimeRelation[] {
+  const relations: AnimeRelation[] = [];
 
   input.forEach(relation => {
     relation.entry.forEach(item => relations.push({ mal_id: item.mal_id, type: item.type, relation: relation.relation }));
@@ -541,8 +541,8 @@ function mapJikanRelations(input: IJikanRelation[]): IAnimeRelation[] {
   return relations;
 }
 
-function mapJikanEpisodes(input: IJikanAnimeEpisode[]): IAnimeEpisode[] {
-  const eps: IAnimeEpisode[] = [];
+function mapJikanEpisodes(input: IJikanAnimeEpisode[]): AnimeEpisode[] {
+  const eps: AnimeEpisode[] = [];
 
   input.forEach(ep => {
     eps.push({ aired: ep.aired ? getUTC(ep.aired).ISO : null, episode: ep.mal_id, filler: ep.filler, recap: ep.recap, score: ep.score, title: ep.title });

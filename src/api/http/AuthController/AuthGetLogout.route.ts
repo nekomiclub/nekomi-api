@@ -73,7 +73,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
     await session.logout(targetSessionId, sessionId);
-    await session._save();
+    await session.save();
 
     if (sessionId === targetSessionId) {
       // Logout current session

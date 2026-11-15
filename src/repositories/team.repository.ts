@@ -72,6 +72,16 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
 
+  async save() {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    await this._save();
+
+    Logger.debug(`[${this.RepositoryName}]: Document updated. [id=${this._doc.id}]`);
+  }
+
+
+
   /** Set team name & update them slug */
   async setName(name: string) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');

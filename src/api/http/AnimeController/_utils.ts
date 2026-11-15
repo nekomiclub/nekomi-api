@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import IAnime, { AnimeEpisodeSchema, AnimePlayerSchema } from '~/domain/anime.schema.js';
+import AnimeEntity, { AnimeEpisodeSchema, AnimePlayerSchema } from '~/domain/anime.schema.js';
 import { TeamEntityMinified, TeamMinifiedSchema } from '~/domain/team.schema.js';
 import { TeamId } from '~/interfaces/BrandedIds.js';
 import TeamRepository from '~/repositories/team.repository.js';
@@ -15,7 +15,7 @@ export const AnimeGetEpisodesSchema = z.object({
 
 
 
-export async function AnimeGetEpisodes(anime: IAnime): Promise<z.infer<typeof AnimeGetEpisodesSchema>> {
+export async function AnimeGetEpisodes(anime: AnimeEntity): Promise<z.infer<typeof AnimeGetEpisodesSchema>> {
   const playerTeamsId = new Set<TeamId>();
 
   anime.player.dubbed.forEach(team => team.dubber_ids.forEach(id => playerTeamsId.add(id)));

@@ -3,7 +3,7 @@ import z, { ZodSchema } from 'zod';
 
 import conf from '~/conf.js';
 import { AnimeDescribedGenres, AnimeDescribedRatings, AnimeNamedRecordSchema } from '~/data/AnimePrimitives.js';
-import IAnime, { AnimeExtendedSchema, AnimeMinifiedSchema, AnimeSearchResultSchema, IAnimeExtended, IAnimeMinified, IAnimePosterNode, IAnimeScreenshotNode, IAnimeSearchResult } from '~/domain/anime.schema.js';
+import AnimeEntity, { AnimeExtended, AnimeExtendedSchema, AnimeMinified, AnimeMinifiedSchema, AnimePosterNode, AnimeScreenshotNode, AnimeSearchResult,AnimeSearchResultSchema } from '~/domain/anime.schema.js';
 import TeamEntity, { TeamEntityMinified, TeamEntitySearchResult, TeamMinifiedSchema, TeamSearchResultSchema } from '~/domain/team.schema.js';
 import UserEntity, { UserEntityMinified, UserEntitySearchResult, UserMinifiedSchema, UserSearchResultSchema } from '~/domain/user.schema.js';
 import { asCDNString } from '~/interfaces/BrandedIds.js';
@@ -69,8 +69,8 @@ class DTSClass {
 
 
 
-  anime(object: HydratedDocument<IAnime> | IAnime, exposed?: boolean): IAnime {
-    const keys: (keyof IAnime)[] = [
+  anime(object: HydratedDocument<AnimeEntity> | AnimeEntity, exposed?: boolean): AnimeEntity {
+    const keys: (keyof AnimeEntity)[] = [
       'posters',
       'relations',
       'screenshots',
@@ -92,45 +92,45 @@ class DTSClass {
 
 
 
-  toAnimeMinified(payload: IAnime): IAnimeMinified {
+  toAnimeMinified(payload: AnimeEntity): AnimeMinified {
     return AnimeMinifiedSchema.parse({
       ...payload,
       title: payload.title_ua ?? payload.title_en ?? payload.title_ja ?? 'Аніме без назви',
       poster: asCDNString(payload.posters.find(el => el.is_hero)?.small ?? payload.posters[0]?.small ?? conf.variables.default_anime_poster_url),
       genres: payload.genres.map(el => AnimeDescribedGenres[el])
-    } satisfies IAnimeMinified);
+    } satisfies AnimeMinified);
   }
 
 
 
-  toAnimeExtended(payload: IAnime): IAnimeExtended {
+  toAnimeExtended(payload: AnimeEntity): AnimeExtended {
     return AnimeExtendedSchema.parse({
       ...this.toAnimeMinified(payload),
       year: payload.year,
-      short_synopsys: (payload.synopsis_ua ?? payload.synopsis_en)?.slice(0, 300),
+      short_synopsis: (payload.synopsis_ua ?? payload.synopsis_en)?.slice(0, 300),
       subtitle: payload.title_en ?? payload.title_ja,
       type: payload.type ? AnimeNamedRecordSchema[payload.type] : undefined,
       season: payload.season ? AnimeNamedRecordSchema[payload.season] : undefined,
       status: payload.status ? AnimeNamedRecordSchema[payload.status] : undefined,
       rating: payload.rating ? AnimeDescribedRatings[payload.rating] : undefined,
       genres: payload.genres.map(el => AnimeDescribedGenres[el]),
-    } satisfies IAnimeExtended);
+    } satisfies AnimeExtended);
   }
 
 
 
-  toAnimeSearchResult(payload: IAnime): IAnimeSearchResult {
+  toAnimeSearchResult(payload: AnimeEntity): AnimeSearchResult {
     return AnimeSearchResultSchema.parse({
       ...payload,
       poster: asCDNString(payload.posters.find(el => el.is_hero)?.small ?? payload.posters[0]?.small ?? conf.variables.default_anime_poster_url),
       type: payload.type ? AnimeNamedRecordSchema[payload.type] : undefined,
-    } satisfies IAnimeSearchResult);
+    } satisfies AnimeSearchResult);
   }
 
 
 
-  animePoster(object: IAnimePosterNode): IAnimePosterNode {
-    const keys: (keyof IAnimePosterNode)[] = [
+  animePoster(object: AnimePosterNode): AnimePosterNode {
+    const keys: (keyof AnimePosterNode)[] = [
       '_unprocessedAuthorName',
       'pull_hash'
     ];
@@ -140,8 +140,8 @@ class DTSClass {
 
 
 
-  animeScreenshot(object: IAnimeScreenshotNode): IAnimeScreenshotNode {
-    const keys: (keyof IAnimeScreenshotNode)[] = [
+  animeScreenshot(object: AnimeScreenshotNode): AnimeScreenshotNode {
+    const keys: (keyof AnimeScreenshotNode)[] = [
       'pull_hash'
     ];
 

@@ -100,17 +100,17 @@ export const TeamSearchResultSchema = TeamMinifiedSchema.extend({
 /* --------------------- */
 
 const l = {
-  NAME_MAX_LENGTH: 40,
-  ABOUT_TEXT_MAX_LENGTH: 5000,
-  LINK_MAX_LENGTH: 128
+  MAX_NAME_LENGTH: 40,
+  MAX_ABOUT_LENGTH: 5000,
+  MAX_LINK_LENGTH: 128
 };
 
 export const TeamValidators = {
   limits: l,
 
-  name: z.string().nonempty().max(l.NAME_MAX_LENGTH),
-  about_text: z.string().max(l.ABOUT_TEXT_MAX_LENGTH).nullable(),
-  link: z.url().max(l.LINK_MAX_LENGTH).optional()
+  name: z.string().nonempty().max(l.MAX_NAME_LENGTH),
+  about_text: z.string().max(l.MAX_ABOUT_LENGTH).nullable(),
+  link: z.url().max(l.MAX_LINK_LENGTH).optional()
 };
 
 export const CreateTeamSchema = z.object({

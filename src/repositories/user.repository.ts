@@ -35,6 +35,18 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
 
+  async save() {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    this._doc.updated_at = getUTC().ISO;
+
+    await this._save();
+
+    Logger.debug(`[${this.RepositoryName}]: Document updated. [id=${this._doc.id}]`);
+  }
+
+
+
   /** Insert single user entity document. Will initialize repository document */
   async insertOne(input: ICreateUserEntity): Promise<RepositoryType> {
     const parsed = CreateUserSchema.parse(input);
@@ -95,7 +107,7 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
   }) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
-    const parsed = UserValidators.username.parse(username);
+    username = UserValidators.username.parse(username);
 
     // Ensure username was changed
     if (username === this._doc.username) return;
@@ -108,10 +120,10 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     if (!args?.bypassTimeout && usernameTimeoutTs > getUTC().timestamp) throw new NekoError('user:username_timeout', `You have change username recently. Wait untill ${getUTC(usernameTimeoutTs).ISO} to change it again`);
 
     // Ensure that username is unique
-    const sameUsernameDocument = await this.safeFindOne({ username: parsed });
+    const sameUsernameDocument = await this.safeFindOne({ username });
     if (sameUsernameDocument && sameUsernameDocument.id !== this._doc.id) throw new NekoError('sys:already_exist', `Given username is occupied`);
 
-    this._doc.username = parsed;
+    this._doc.username = username;
     this._doc.username_changed_at = getUTC().ISO;
   }
 
@@ -124,13 +136,13 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
     // Ensure email was changed
     if (email === this._doc.email) return;
 
-    const parsed = UserValidators.email.parse(email);
+    email = UserValidators.email.parse(email);
 
     // Ensure that email is unique
-    const sameUsernameDocument = await this.safeFindOne({ email: parsed });
+    const sameUsernameDocument = await this.safeFindOne({ email: email });
     if (sameUsernameDocument && sameUsernameDocument.id !== this._doc.id) throw new NekoError('sys:already_exist', `User with this email is already exist`);
 
-    this._doc.email = parsed;
+    this._doc.email = email;
   }
 
 

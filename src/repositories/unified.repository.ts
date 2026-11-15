@@ -51,7 +51,7 @@ export class UnifiedCollectionClass<RepositoryType extends object> {
 
 
   /** Save internal document in the database */
-  async _save() {
+  protected async _save() {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     const { _id, ...data } = this._doc;
