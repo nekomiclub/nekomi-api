@@ -8,7 +8,7 @@ import { SessionTokenSchema, SessionTokenType } from '~/schemas/auth.schema.js';
 import { createNanoId, createUserSessionId } from '~/utils/create-id.js';
 import { calcISO, getUTC } from '~/utils/utils.js';
 
-import { NekoError } from './exceptions.service.js';
+import { NekoError } from './exception.service.js';
 import JwtService, { TOKEN_SIGN_METHOD } from './jwt.service.js';
 import Logger from './logger.service.js';
 

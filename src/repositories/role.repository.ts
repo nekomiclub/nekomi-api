@@ -4,7 +4,7 @@ import { transliterate } from 'transliteration';
 
 import RoleEntity, { CreateRoleSchema, ICreateRoleEntityPayload, ROLE_PERMISSION_ENUM, RoleSchema } from '~/repositories/domain/role.schema.js';
 import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
-import { NekoError } from '~/services/exceptions.service.js';
+import { NekoError } from '~/services/exception.service.js';
 import Logger from '~/services/logger.service.js';
 import Mongo from '~/services/mongo-db.service.js';
 import createId from '~/utils/create-id.js';

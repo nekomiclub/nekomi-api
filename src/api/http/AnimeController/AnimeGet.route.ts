@@ -4,7 +4,7 @@ import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
 import { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
 import { AnimeMinified, AnimeMinifiedSchema, AnimePosterNodeSchema, AnimePublicSchema, AnimeScreenshotNodePublic, AnimeScreenshotNodePublicSchema } from '~/repositories/domain/anime.schema.js';
 import DTS from '~/services/dts.service.js';
-import { CreateResponseSchema } from '~/services/exceptions.service.js';
+import { CreateResponseSchema } from '~/services/exception.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAPIValid } from '~/utils/auth-utils.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';

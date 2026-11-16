@@ -1,7 +1,7 @@
 import { Collection, DeleteResult, Document, Filter, InsertManyResult, InsertOneResult, OptionalUnlessRequiredId, Sort, UpdateResult, WithId } from 'mongodb';
 import { ZodObject } from 'zod';
 
-import { NekoError } from '~/services/exceptions.service.js';
+import { NekoError } from '~/services/exception.service.js';
 
 
 

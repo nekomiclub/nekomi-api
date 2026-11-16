@@ -2,7 +2,7 @@ import z from 'zod';
 
 import { AnimeSearchResultSchema } from '~/repositories/domain/anime.schema.js';
 import DTS from '~/services/dts.service.js';
-import { CreateResponseSchema } from '~/services/exceptions.service.js';
+import { CreateResponseSchema } from '~/services/exception.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { AnimeSearchService } from '~/services/search.service.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';

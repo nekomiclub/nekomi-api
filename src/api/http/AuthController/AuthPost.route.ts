@@ -6,9 +6,9 @@ import { USER_RESTRICTION_ENUM, UserMinifiedSchema, UserSessionSchema } from '~/
 import UserRepository, { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { AUTH_METHOD } from '~/schemas/auth.schema.js';
 import DTS from '~/services/dts.service.js';
-import { CreateResponseSchema,NekoError  } from '~/services/exceptions.service.js';
+import { CreateResponseSchema, NekoError } from '~/services/exception.service.js';
 import Logger from '~/services/logger.service.js';
-import { Middleware } from '~/services/MiddlewareService.js';
+import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import SessionService from '~/services/SessionService.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse, setSessionCookie } from '~/utils/http-utils.js';

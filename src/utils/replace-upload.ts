@@ -1,6 +1,6 @@
 import { NekomiUploadService } from '~/api/external/nekomi-upload-service.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
-import { NekoError } from '~/services/exceptions.service.js';
+import { NekoError } from '~/services/exception.service.js';
 import Logger from '~/services/logger.service.js';
 
 

@@ -7,7 +7,7 @@ import conf from '~/conf.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
 import TeamEntity, { CreateTeamSchema, ICreateTeamEntityPayload, TeamSchema, TeamValidators } from '~/repositories/domain/team.schema.js';
 import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
-import { NekoError } from '~/services/exceptions.service.js';
+import { NekoError } from '~/services/exception.service.js';
 import Logger from '~/services/logger.service.js';
 import Mongo from '~/services/mongo-db.service.js';
 import createId from '~/utils/create-id.js';

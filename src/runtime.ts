@@ -4,8 +4,8 @@ import ms from 'ms';
 
 import env from '~/utils/env.js';
 
-import AnimePlayerUpdateCrawler from './algorithms/AnimePlayerUpdateCrawler.js';
-import AnimeUpdateCrawler from './algorithms/AnimeUpdateCrawler.js';
+import AnimePlayerUpdateCrawler from './lib/AnimePlayerUpdateCrawler.js';
+import AnimeUpdateCrawler from './lib/AnimeUpdateCrawler.js';
 import Logger from './services/logger.service.js';
 import { MAnimePlayer } from './utils/migration-utils.js';
 import runCRONJob from './utils/run-cron-job.js';

@@ -9,7 +9,7 @@ import UserEntity, { CreateUserSchema, ICreateUserEntityPayload, USER_LIB_TYPE_E
 import RoleRepository from '~/repositories/role.repository.js';
 import TeamRepository from '~/repositories/team.repository.js';
 import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
-import { NekoError } from '~/services/exceptions.service.js';
+import { NekoError } from '~/services/exception.service.js';
 import Logger from '~/services/logger.service.js';
 import Mongo from '~/services/mongo-db.service.js';
 import createId, { createUserLibId } from '~/utils/create-id.js';

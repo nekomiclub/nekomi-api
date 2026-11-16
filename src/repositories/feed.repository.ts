@@ -3,7 +3,7 @@ import { DeleteResult } from 'mongodb';
 import AnimeRepository from '~/repositories/anime.repository.js';
 import { CreateFeedSchema, FeedEntity, FeedSchema, ICreateFeedEntityPayload } from '~/repositories/domain/feed.schema.js';
 import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
-import { NekoError } from '~/services/exceptions.service.js';
+import { NekoError } from '~/services/exception.service.js';
 import Logger from '~/services/logger.service.js';
 import Mongo from '~/services/mongo-db.service.js';
 import { joinStrings } from '~/utils/utils.js';

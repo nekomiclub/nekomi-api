@@ -3,8 +3,8 @@ import z from 'zod';
 import { asUserId } from '~/interfaces/BrandedIds.js';
 import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
-import { CreateResponseSchema,NekoError  } from '~/services/exceptions.service.js';
-import { Middleware } from '~/services/MiddlewareService.js';
+import { CreateResponseSchema, NekoError } from '~/services/exception.service.js';
+import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 

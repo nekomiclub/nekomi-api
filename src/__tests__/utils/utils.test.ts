@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { getContentSeason } from '~/algorithms/AnimeUpdateCrawler.js';
+import { getContentSeason } from '~/lib/AnimeUpdateCrawler.js';
 import { extractAnimeContentSeason } from '~/utils/utils.js';
 
 

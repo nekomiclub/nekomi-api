@@ -12,7 +12,7 @@ import AnimeRepository, { AnimeRepositoryClass } from '~/repositories/anime.repo
 import { ADMIN_SLUG_ENUM, AdminTeamMapData } from '~/repositories/domain/admin.schema.js';
 import { AnimePlayer, AnimePlayerTeam, AnimePlayerVOD } from '~/repositories/domain/anime.schema.js';
 import DTS from '~/services/dts.service.js';
-import { NekoError } from '~/services/exceptions.service.js';
+import { NekoError } from '~/services/exception.service.js';
 import Logger from '~/services/logger.service.js';
 import StackServiceClass from '~/services/StackService.js';
 import env from '~/utils/env.js';

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { GetFeedRouteSchema } from '~/api/http/GenericController/GetFeed.route.js';
 import { GetHealthcheckRouteSchemas } from '~/api/http/GenericController/GetHealthcheck.route.js';
 import { app } from '~/index.js';
-import { ErrorResponseSchema } from '~/services/exceptions.service.js';
+import { ErrorResponseSchema } from '~/services/exception.service.js';
 
 
 

@@ -5,8 +5,8 @@ import { AnimeMinified, AnimeMinifiedSchema } from '~/repositories/domain/anime.
 import { UserLibSchema, UserMinifiedSchema } from '~/repositories/domain/user.schema.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import DTS from '~/services/dts.service.js';
-import { CreateResponseSchema,NekoError  } from '~/services/exceptions.service.js';
-import { Middleware } from '~/services/MiddlewareService.js';
+import { CreateResponseSchema, NekoError } from '~/services/exception.service.js';
+import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isRequesterAccountOwner, isRequesterAdmin } from '~/utils/auth-utils.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';

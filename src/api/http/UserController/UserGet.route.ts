@@ -1,12 +1,12 @@
 import z from 'zod';
 
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
+import { ensureUserAuthorization } from '~/lib/auth-lib.js';
 import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import { USER_RESTRICTION_ENUM, UserLibSchema, UserPublic, UserPublicSchema, UserViewProgressSchema } from '~/repositories/domain/user.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
-import { CreateResponseSchema } from '~/services/exceptions.service.js';
-import MiddlewareService from '~/services/MiddlewareService.js';
+import { CreateResponseSchema } from '~/services/exception.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAccountOwner, isRequesterAdmin, isRequesterAPIValid } from '~/utils/auth-utils.js';
 import { EndpointMiddlewares, getAuthorizationToken, HandleRequest, SendResponse } from '~/utils/http-utils.js';
@@ -122,7 +122,8 @@ const endpoint = HandleRequest(async (req, res) => {
   // Initialize repository
   if (!query) {
     // Get query from session
-    const { user } = await new MiddlewareService().checkAccess(getAuthorizationToken(req));
+    const token = getAuthorizationToken(req);
+    const { user } = await ensureUserAuthorization(token);
 
     await repo.init({ id: user.id });
   } else await repo.init({ $or: [{ id: query }, { username: query }] });

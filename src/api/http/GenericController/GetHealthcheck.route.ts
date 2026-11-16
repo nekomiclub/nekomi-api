@@ -1,7 +1,7 @@
 import z from 'zod';
 
 import conf from '~/conf.js';
-import { CreateResponseSchema } from '~/services/exceptions.service.js';
+import { CreateResponseSchema } from '~/services/exception.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import env from '~/utils/env.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';

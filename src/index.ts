@@ -5,7 +5,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 
-import { Middleware } from '~/services/MiddlewareService.js';
+import { Middleware } from '~/services/middleware.service.js';
 import Mongo from '~/services/mongo-db.service.js';
 import { setupSearch } from '~/services/search.service.js';
 import env from '~/utils/env.js';

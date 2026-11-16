@@ -1,7 +1,7 @@
 import { HydratedDocument, Model, SortOrder } from 'mongoose';
 
 import { NestedKey, RepositoryGetQueryType, RepositoryQueriesType, ValueFromPath } from '~/interfaces/types.js';
-import { NekoError } from '~/services/exceptions.service.js';
+import { NekoError } from '~/services/exception.service.js';
 import Logger from '~/services/logger.service.js';
 import { excludeValuesFromArray } from '~/utils/utils.js';
 

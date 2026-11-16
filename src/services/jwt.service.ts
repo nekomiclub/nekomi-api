@@ -5,7 +5,7 @@ import conf from '~/conf.js';
 import DTS from '~/services/dts.service.js';
 import env from '~/utils/env.js';
 
-import { NekoError } from './exceptions.service.js';
+import { NekoError } from './exception.service.js';
 
 
 
