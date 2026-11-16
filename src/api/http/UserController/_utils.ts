@@ -5,7 +5,7 @@ import z from 'zod';
 import { asUserId, CDNString } from '~/interfaces/BrandedIds.js';
 import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
-import { NekoError } from '~/services/ExceptionService.js';
+import { NekoError } from '~/services/exceptions.service.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 
 

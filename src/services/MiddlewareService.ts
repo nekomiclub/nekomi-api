@@ -2,10 +2,12 @@ import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import UserEntity from '~/repositories/domain/user.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import { SessionTokenSchema, SessionTokenType } from '~/schemas/auth.schema.js';
+import Logger from '~/services/logger.service.js';
 import env from '~/utils/env.js';
-import { getAPIKey, getAuthorizationToken, HandleMiddleware } from '~/utils/http-utils.js';
+import { getAPIKey, getAuthorizationToken, getRequestIP, HandleMiddleware, SendResponse } from '~/utils/http-utils.js';
+import { getUTC } from '~/utils/utils.js';
 
-import { NekoError } from './ExceptionService.js';
+import { ErrorResponseSchema, NekoError } from './exceptions.service.js';
 import SessionService from './SessionService.js';
 import TokenService from './TokenService.js';
 
@@ -108,6 +110,31 @@ class MiddlewareClass {
     await this.service.checkAPIKey(token);
 
     req._nekomi.middlewaresPassed?.push('checkAPIKey');
+  });
+
+
+
+  TraceRequest = () => HandleMiddleware(async (req, res) => {
+    const ip = getRequestIP(req.headers);
+
+    // Supress health check logging
+    if (req.url.match('/healthcheck')) return;
+
+    req._nekomi = {
+      middlewaresPassed: []
+    };
+
+    Logger.http(`[Request/${ip}]: ${req.method} ${req.url}`);
+  });
+
+
+  HandleNotFound = () => HandleMiddleware(async (req, res) => {
+    return res.status(404).json(SendResponse({
+      ok: false,
+      message: `Not found`,
+      error: `Cannot ${req.method.toUpperCase()} ${req.path}`,
+      date: getUTC().ISO
+    }, ErrorResponseSchema));
   });
 }
 

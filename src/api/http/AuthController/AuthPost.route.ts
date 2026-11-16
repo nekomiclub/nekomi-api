@@ -6,12 +6,12 @@ import { USER_RESTRICTION_ENUM, UserMinifiedSchema, UserSessionSchema } from '~/
 import UserRepository, { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { AUTH_METHOD } from '~/schemas/auth.schema.js';
 import DTS from '~/services/dts.service.js';
-import { ErrorConstructor, NekoError } from '~/services/ExceptionService.js';
-import Logger from '~/services/LoggerService.js';
+import { CreateResponseSchema,NekoError  } from '~/services/exceptions.service.js';
+import Logger from '~/services/logger.service.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
 import SessionService from '~/services/SessionService.js';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse, setSessionCookie } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse, setSessionCookie } from '~/utils/http-utils.js';
 
 
 
@@ -84,7 +84,7 @@ const endpoint = HandleRequest(async (req, res) => {
         email = data.email;
       }
     } catch (e) {
-      if (e instanceof ErrorConstructor) throw e;
+      if (e instanceof NekoError) throw e;
       if (isDevelopment) Logger.error(`[Auth (${method})]: Authorization failed`, e);
 
       throw new NekoError(`auth:failed`);

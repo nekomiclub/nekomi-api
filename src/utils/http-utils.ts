@@ -4,11 +4,8 @@ import { IncomingHttpHeaders } from 'http';
 import z, { ZodType } from 'zod';
 
 import conf, { isProduction } from '~/conf.js';
-import { zISO } from '~/interfaces/types.js';
-import { HandleRequestError, NekoError } from '~/services/ExceptionService.js';
-import Logger from '~/services/LoggerService.js';
+import { HandleRequestError, NekoError } from '~/services/exceptions.service.js';
 import { MiddlewareType } from '~/services/MiddlewareService.js';
-import { getUTC } from '~/utils/utils.js';
 
 
 
@@ -66,43 +63,6 @@ export function getRequestIP(headers: IncomingHttpHeaders): string {
 
 
 
-/**
- * Trace HTTP requests middleware
- * Define internal data
- */
-export function traceRequest() {
-  return HandleMiddleware(async (req) => {
-    const ip = getRequestIP(req.headers);
-
-    // Supress health check logging
-    if (req.url.match('/healthcheck')) return;
-
-    req._nekomi = {
-      middlewaresPassed: []
-    };
-
-    Logger.http(`[Request/${ip}]: ${req.method} ${req.url}`);
-  });
-}
-
-
-
-/** Handle not found middleware */
-export function handleNotFound() {
-  return HandleMiddleware(async (req, res) => {
-    return res.status(404).json(SendResponse({
-      ok: false,
-      message: `Not found`,
-      error: `Cannot ${req.method.toUpperCase()} ${req.path}`,
-      data: {
-        date: getUTC().ISO
-      }
-    }, ErrorResponseSchema));
-  });
-}
-
-
-
 /** 
  * Get authorization token
  * If user passed throught Middleware.CheckAccess() middleware, will retrieve fresh session token
@@ -152,30 +112,6 @@ export const $http = axios.create({
   timeout: 10000
 });
 
-
-
-/** Base HTTP response schema */
-export const BaseResponseSchema = z.object({
-  ok: z.boolean(),
-  message: z.string(),
-  code: z.string().nullish(),
-  error: z.string().nullish(),
-  errors: z.record(z.string(), z.string()).optional(),
-}).openapi('BaseResponseSchema');
-
-export const ErrorResponseSchema = CreateResponseSchema(z.object({
-  date: zISO,
-  requestUrl: z.url().nullish(),
-})).openapi('ErrorResponseSchema');
-
-
-
-/** Create http response zod schema */
-export function CreateResponseSchema<T extends ZodType>(payload: T) {
-  return BaseResponseSchema.extend({
-    data: payload
-  });
-}
 
 
 /** Send typed response */

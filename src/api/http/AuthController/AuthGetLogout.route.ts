@@ -1,12 +1,12 @@
 import z from 'zod';
 
 import conf from '~/conf.js';
-import { ErrorConstructor } from '~/services/ExceptionService.js';
+import { CreateResponseSchema,NekoError  } from '~/services/exceptions.service.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
 import SessionService from '~/services/SessionService.js';
 import { getSessionAuth } from '~/utils/auth-utils.js';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
 
@@ -95,7 +95,7 @@ const endpoint = HandleRequest(async (req, res) => {
   } catch (e) {
     res.clearCookie(conf.variables.SESSION_COOKIE_NAME);
 
-    if (e instanceof ErrorConstructor && (e.status && e.status < 500)) return res.status(200).json(SendResponse({
+    if (e instanceof NekoError && (e.status && e.status < 500)) return res.status(200).json(SendResponse({
       ok: true,
       message: 'Session logged out',
       data: null

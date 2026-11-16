@@ -34,8 +34,6 @@ function excludeKeys<T>(object: object, exclude: string[]): T {
 class DTSClass {
   excludeKeys = excludeKeys;
 
-
-
   // ---------------------------------------------------------------------------
   // Anime DTS
   // ---------------------------------------------------------------------------

@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest --run --silent",
     "lint": "lint-staged",
-    "measure:search-latency": "tsx ./src/__tests__/measure-search-latency.ts"
+    "measure:search-latency": "tsx ./src/__tests__/measure-search-latency.ts",
+    "debug:madge": "madge --circular --extensions ts src/"
   },
   "lint-staged": {
     "*.{ts,tsx}": "eslint --fix"
@@ -70,6 +71,7 @@
     "eslint-plugin-unused-imports": "^4.3.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
+    "madge": "^8.0.0",
     "nodemon": "^2.0.20",
     "rimraf": "^5.0.10",
     "supertest": "^6.3.4",

@@ -8,10 +8,11 @@ import { FeedHydrated, FeedHydratedSchema } from '~/repositories/domain/feed.sch
 import FeedRepository from '~/repositories/feed.repository.js';
 import CacheService from '~/services/CacheService.js';
 import DTS from '~/services/dts.service.js';
-import Logger from '~/services/LoggerService.js';
+import { CreateResponseSchema } from '~/services/exceptions.service.js';
+import Logger from '~/services/logger.service.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 import { removeMarkdown } from '~/utils/utils.js';
 
 

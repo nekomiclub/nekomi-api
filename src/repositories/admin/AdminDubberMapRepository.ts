@@ -1,7 +1,7 @@
 import { isTesting } from '~/conf.js';
 import { ADMIN_SLUG_ENUM, AdminTeamMapData, AdminTeamsMap } from '~/repositories/domain/admin.schema.js';
-import { NekoError } from '~/services/ExceptionService.js';
-import Logger from '~/services/LoggerService.js';
+import { NekoError } from '~/services/exceptions.service.js';
+import Logger from '~/services/logger.service.js';
 import createId, { createNanoId } from '~/utils/create-id.js';
 import { getUTC } from '~/utils/utils.js';
 

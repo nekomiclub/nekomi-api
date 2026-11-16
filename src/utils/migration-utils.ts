@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 
 import conf from '~/conf.js';
-import Logger from '~/services/LoggerService.js';
+import Logger from '~/services/logger.service.js';
 
 
 

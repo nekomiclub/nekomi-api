@@ -1,7 +1,7 @@
 import { Collection, Db, MongoClient } from 'mongodb';
 import z, { ZodObject } from 'zod';
 
-import Logger from '~/services/LoggerService.js';
+import Logger from '~/services/logger.service.js';
 import env from '~/utils/env.js';
 
 

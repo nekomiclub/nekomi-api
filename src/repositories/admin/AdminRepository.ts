@@ -3,7 +3,7 @@ import mongoose, { Schema } from 'mongoose';
 import { RepositoryQueriesType } from '~/interfaces/types.js';
 import AdminEntity, { ADMIN_SLUG_ENUM } from '~/repositories/domain/admin.schema.js';
 import UnifiedRepositoryClass from '~/repositories/UnifiedRepository.js';
-import { NekoError } from '~/services/ExceptionService.js';
+import { NekoError } from '~/services/exceptions.service.js';
 import { getUTC } from '~/utils/utils.js';
 
 

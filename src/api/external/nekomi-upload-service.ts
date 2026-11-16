@@ -3,7 +3,7 @@ import FormData from 'form-data';
 import conf from '~/conf.js';
 import { CDNString } from '~/interfaces/BrandedIds.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
-import Logger from '~/services/LoggerService.js';
+import Logger from '~/services/logger.service.js';
 import { $http } from '~/utils/http-utils.js';
 
 

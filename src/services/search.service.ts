@@ -9,8 +9,8 @@ import UserEntity from '~/repositories/domain/user.schema.js';
 import TeamRepository, { TeamRepositoryEvents } from '~/repositories/team.repository.js';
 import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
 import UserRepository, { UserRepositoryEvents } from '~/repositories/user.repository.js';
-import { NekoError } from '~/services/ExceptionService.js';
-import Logger from '~/services/LoggerService.js';
+import { NekoError } from '~/services/exceptions.service.js';
+import Logger from '~/services/logger.service.js';
 import env from '~/utils/env.js';
 import { joinStrings } from '~/utils/utils.js';
 

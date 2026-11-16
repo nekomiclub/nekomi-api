@@ -1,8 +1,9 @@
 import z from 'zod';
 
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
+import { CreateResponseSchema } from '~/services/exceptions.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 import HandleUserControllerACUpload, { UserControllerACUploadMiddlewares } from './_utils.js';
 

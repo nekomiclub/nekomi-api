@@ -13,7 +13,7 @@ import { IJikanAnimeEpisode, IJikanMalEntity, IJikanRelation } from '~/interface
 import { ArgumentTypes } from '~/interfaces/types.js';
 import AnimeRepository, { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
 import AnimeEntity, { AnimeEpisode, AnimePosterNode, AnimeRelation, AnimeSchedule, AnimeStudio } from '~/repositories/domain/anime.schema.js';
-import Logger from '~/services/LoggerService.js';
+import Logger from '~/services/logger.service.js';
 import StackServiceClass from '~/services/StackService.js';
 import env from '~/utils/env.js';
 import { buffer2hash, extractAnimeContentSeason, getUTC, sleep } from '~/utils/utils.js';

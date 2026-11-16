@@ -1,8 +1,8 @@
 import z from 'zod';
 
-import { NekoError } from '~/services/ExceptionService.js';
+import { ErrorResponseSchema, NekoError } from '~/services/exceptions.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import { EndpointMiddlewares, ErrorResponseSchema, HandleRequest } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest } from '~/utils/http-utils.js';
 
 
 

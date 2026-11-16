@@ -4,7 +4,7 @@ import conf from '~/conf.js';
 import { IJWTokenPayload } from '~/interfaces/types.js';
 import env from '~/utils/env.js';
 
-import { NekoError } from './ExceptionService.js';
+import { NekoError } from './exceptions.service.js';
 
 
 

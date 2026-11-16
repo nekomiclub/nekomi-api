@@ -5,9 +5,10 @@ import { TeamMemberExtended, TeamMemberExtendedSchema, TeamPublic, TeamPublicSch
 import { TeamRepositoryClass } from '~/repositories/team.repository.js';
 import UserRepository from '~/repositories/user.repository.js';
 import DTS from '~/services/dts.service.js';
+import { CreateResponseSchema } from '~/services/exceptions.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAPIValid } from '~/utils/auth-utils.js';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
 

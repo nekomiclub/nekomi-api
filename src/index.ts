@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 
+import { Middleware } from '~/services/MiddlewareService.js';
 import Mongo from '~/services/mongo-db.service.js';
 import { setupSearch } from '~/services/search.service.js';
 import env from '~/utils/env.js';
@@ -16,9 +17,8 @@ import TeamRouter from './api/http/TeamController/_router.js';
 import UserRouter from './api/http/UserController/_router.js';
 import conf, { isTesting } from './conf.js';
 import Runtime from './runtime.js';
-import Logger from './services/LoggerService.js';
+import Logger from './services/logger.service.js';
 import swaggerRouter from './services/openapi/swagger.js';
-import { handleNotFound, traceRequest } from './utils/http-utils.js';
 
 
 
@@ -29,7 +29,7 @@ export const app = express();
 //* === Use HTTP middlewares
 app.use(cookieParser());
 app.use(bodyParser.json({ limit: '50mb' }));
-app.use(traceRequest());
+app.use(Middleware.TraceRequest());
 
 app.use(cors({
   origin: [conf.variables.nekomi_nextjs_url],
@@ -47,7 +47,7 @@ app.use('/user', UserRouter);
 app.use('/auth', AuthRouter);
 app.use('/', GenericRouter);
 
-app.use(handleNotFound());
+app.use(Middleware.HandleNotFound());
 
 
 

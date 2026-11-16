@@ -3,7 +3,7 @@ import ms from 'ms';
 
 import conf from '~/conf.js';
 
-import Logger from './LoggerService.js';
+import Logger from './logger.service.js';
 
 
 

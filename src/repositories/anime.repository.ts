@@ -10,8 +10,8 @@ import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.
 import { zISO } from '~/interfaces/types.js';
 import AnimeEntity, { AnimeEpisode, AnimeEpisodeSchema, AnimePosterNode, AnimeRelation, AnimeRelationSchema, AnimeSchedule, AnimeScheduleSchema, AnimeSchema, AnimeScreenshotNode, AnimeStudio, AnimeStudioSchema, AnimeValidators, CreateAnimeSchema, ICreateAnimeEntityPayload } from '~/repositories/domain/anime.schema.js';
 import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
-import { NekoError } from '~/services/ExceptionService.js';
-import Logger from '~/services/LoggerService.js';
+import { NekoError } from '~/services/exceptions.service.js';
+import Logger from '~/services/logger.service.js';
 import Mongo from '~/services/mongo-db.service.js';
 import createId, { createNanoId } from '~/utils/create-id.js';
 import createSlug from '~/utils/create-slug.js';

@@ -3,7 +3,7 @@ import express from 'express';
 import { asUserSessionId, UserId, UserSessionId } from '~/interfaces/BrandedIds.js';
 import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
-import { NekoError } from '~/services/ExceptionService.js';
+import { NekoError } from '~/services/exceptions.service.js';
 import MiddlewareService from '~/services/MiddlewareService.js';
 import SessionService from '~/services/SessionService.js';
 

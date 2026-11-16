@@ -6,7 +6,7 @@ import env from '~/utils/env.js';
 
 import AnimePlayerUpdateCrawler from './algorithms/AnimePlayerUpdateCrawler.js';
 import AnimeUpdateCrawler from './algorithms/AnimeUpdateCrawler.js';
-import Logger from './services/LoggerService.js';
+import Logger from './services/logger.service.js';
 import { MAnimePlayer } from './utils/migration-utils.js';
 import runCRONJob from './utils/run-cron-job.js';
 

@@ -5,10 +5,11 @@ import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import { USER_RESTRICTION_ENUM, UserLibSchema, UserPublic, UserPublicSchema, UserViewProgressSchema } from '~/repositories/domain/user.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
+import { CreateResponseSchema } from '~/services/exceptions.service.js';
 import MiddlewareService from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAccountOwner, isRequesterAdmin, isRequesterAPIValid } from '~/utils/auth-utils.js';
-import { CreateResponseSchema, EndpointMiddlewares, getAuthorizationToken, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, getAuthorizationToken, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 import parseUserLibs from '~/utils/parse-user-libs.js';
 
 

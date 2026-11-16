@@ -4,7 +4,7 @@ import { isDevelopment } from '~/conf.js';
 import { ISODateString } from '~/interfaces/BrandedIds.js';
 import { calcISO, getUTC } from '~/utils/utils.js';
 
-import Logger from './LoggerService.js';
+import Logger from './logger.service.js';
 
 
 

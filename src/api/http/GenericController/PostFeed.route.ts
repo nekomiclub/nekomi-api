@@ -2,9 +2,10 @@ import z from 'zod';
 
 import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import FeedRepository from '~/repositories/feed.repository.js';
+import { CreateResponseSchema } from '~/services/exceptions.service.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
 
