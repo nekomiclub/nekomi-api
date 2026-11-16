@@ -1,4 +1,3 @@
-import { JwtPayload } from 'jsonwebtoken';
 import { Filter } from 'mongodb';
 import z from 'zod';
 
@@ -30,17 +29,6 @@ export type ValueFromPath<T, P> =
   : P extends keyof T
   ? T[P]
   : never;
-
-
-/**
- * JWT payload object
- */
-export interface IJWTokenPayload<T = object> {
-  payload: JwtPayload & T;
-
-  /** Will be null if verify method is not specified */
-  verified: boolean | null;
-}
 
 
 

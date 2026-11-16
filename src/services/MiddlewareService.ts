@@ -8,8 +8,8 @@ import { getAPIKey, getAuthorizationToken, getRequestIP, HandleMiddleware, SendR
 import { getUTC } from '~/utils/utils.js';
 
 import { ErrorResponseSchema, NekoError } from './exceptions.service.js';
+import JwtService from './jwt.service.js';
 import SessionService from './SessionService.js';
-import TokenService from './TokenService.js';
 
 
 
@@ -33,7 +33,7 @@ export default class MiddlewareService {
    * Will simply parse user if permissions are not specified, otherwise will ensure that user have required permission
    */
   async checkAccess(token: string, permissions?: ROLE_PERMISSION_ENUM[]): Promise<ICheckAccess> {
-    const { payload } = TokenService.decode<SessionTokenType>(token);
+    const { data: payload } = JwtService.decode<SessionTokenType>(token);
     if (!SessionTokenSchema.safeParse(payload).success) throw new NekoError('auth:session_token_invalid');
 
     const session = new SessionService();

@@ -9,8 +9,8 @@ import { createNanoId, createUserSessionId } from '~/utils/create-id.js';
 import { calcISO, getUTC } from '~/utils/utils.js';
 
 import { NekoError } from './exceptions.service.js';
+import JwtService, { TOKEN_SIGN_METHOD } from './jwt.service.js';
 import Logger from './logger.service.js';
-import TokenService, { TOKEN_METHOD } from './TokenService.js';
 
 
 
@@ -59,7 +59,7 @@ export default class SessionService extends UserCollectionClass {
       created_at: getUTC().ISO,
     };
 
-    const token = TokenService.sign<SessionTokenType>(TOKEN_METHOD.USER_SESSION_TOKEN, {
+    const token = JwtService.sign<SessionTokenType>(TOKEN_SIGN_METHOD.USER_SESSION_TOKEN, {
       token_id: createNanoId(),
       user_id: this._doc.id,
       session_id: sessionId,
@@ -103,7 +103,7 @@ export default class SessionService extends UserCollectionClass {
 
 
 
-    return TokenService.sign<SessionTokenType>(TOKEN_METHOD.USER_SESSION_TOKEN, {
+    return JwtService.sign<SessionTokenType>(TOKEN_SIGN_METHOD.USER_SESSION_TOKEN, {
       token_id: createNanoId(),
       user_id: this._doc.id,
       session_id: session.id
@@ -189,13 +189,13 @@ export default class SessionService extends UserCollectionClass {
    * @testing
    */
   async parse(token: string): Promise<IParseSession> {
-    const sessionData = TokenService.parse<SessionTokenType>(token, TOKEN_METHOD.USER_SESSION_TOKEN);
-    if (!SessionTokenSchema.safeParse(sessionData.payload).success || !sessionData.verified) throw new NekoError('auth:session_token_invalid');
+    const sessionData = JwtService.parse<SessionTokenType>(token, TOKEN_SIGN_METHOD.USER_SESSION_TOKEN);
+    if (!SessionTokenSchema.safeParse(sessionData.data).success || !sessionData.verified) throw new NekoError('auth:session_token_invalid');
 
-    await this.init({ id: sessionData.payload.user_id });
+    await this.init({ id: sessionData.data.user_id });
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
-    const sessionId = asUserSessionId(sessionData.payload.session_id);
+    const sessionId = asUserSessionId(sessionData.data.session_id);
     const session = this._doc.sessions.find(el => el.id === sessionId);
     if (!session) throw new NekoError('auth:session_not_exist');
 

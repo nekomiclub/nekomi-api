@@ -7,32 +7,25 @@ import UserEntity, { UserMinifiedSchema, UserPublicSchema, UserSearchResultSchem
 
 
 
-/**
- * Exclude specified keys from provided object
- * 
- * @returns object copy without specified keys
- * @deprecated
- */
-function excludeKeys<T>(object: object, exclude: string[]): T {
-  const instance = { ...object } as T;
 
-  // Exclude mongodb keys by default
-  exclude.push('_id');
-  exclude.push('__v');
-
-  for (const key in object) {
-    if (exclude.includes(key)) {
-      instance[key] = undefined;
-    }
-  }
-
-  return instance;
-}
 
 
 
 class DTSClass {
-  excludeKeys = excludeKeys;
+  /** Exclude specified keys from the object and return modified instance */
+  excludeKeys<T>(object: object, exclude: string[]): T {
+    const instance = { ...object } as T;
+
+    for (const key in object) {
+      if (exclude.includes(key)) {
+        delete instance[key];
+      }
+    }
+
+    return instance;
+  }
+
+
 
   // ---------------------------------------------------------------------------
   // Anime DTS
