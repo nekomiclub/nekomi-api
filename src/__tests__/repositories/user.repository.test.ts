@@ -76,7 +76,8 @@ describe('UserRepository', () => {
 
   describe('insertOne', () => {
     it('should store new document', async () => {
-      const result = await UserRepository.insertOne(makeInput({ username }));
+      const repo = new UserRepositoryClass();
+      const result = await repo.insertOne(makeInput({ username }));
 
       // Ensure default urls
       expect(result.avatar).toBe(conf.variables.default_avatar_url);
@@ -94,6 +95,9 @@ describe('UserRepository', () => {
 
       // Ensure nullish (ts: 0) username changed at timestamp
       expect(result.username_changed_at).toBe(getUTC(0).ISO);
+
+      // Ensure that search updated
+      expect(repo.__args.updateSearch).toBeTruthy();
 
       // Ensure that document stored
       expect(await entities().countDocuments({ username })).toBe(1);

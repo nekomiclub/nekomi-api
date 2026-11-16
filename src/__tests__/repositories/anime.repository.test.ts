@@ -15,7 +15,7 @@ vi.mock('~/services/MongoDB.service.js', async () => {
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
 import conf from '~/conf.js';
 import { ANIME_GENRE_ENUM, ANIME_RATING_ENUM, ANIME_SEASON_ENUM, ANIME_STATUS_ENUM, ANIME_TYPE_ENUM } from '~/data/AnimePrimitives.js';
-import AnimeRepository, { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
+import { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
 import AnimeEntity, { AnimeValidators, ICreateAnimeEntity } from '~/repositories/domain/anime.schema.js';
 import createId from '~/utils/create-id.js';
 import { getUTC } from '~/utils/utils.js';
@@ -110,7 +110,8 @@ describe('AnimeRepository', () => {
 
   describe('insertOne', () => {
     it('should store new document', async () => {
-      const result = await AnimeRepository.insertOne({});
+      const repo = new AnimeRepositoryClass();
+      const result = await repo.insertOne({});
 
       // Title should be draft
       expect(result.title_en).toMatch(/Draft\s.{6}/);
@@ -123,6 +124,9 @@ describe('AnimeRepository', () => {
         authorId: conf.variables.INTERNAL_ID,
         is_hero: true,
       });
+
+      // Ensure that search updated
+      expect(repo.__args.updateSearch).toBeTruthy();
     });
   });
 

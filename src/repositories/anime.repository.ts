@@ -139,6 +139,9 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
 
     Logger.info(`[${this.RepositoryName}]: New document was created. [id=${body.id}]`);
 
+    // Emit event
+    this.args.updateSearch = true;
+
     return body;
   }
 

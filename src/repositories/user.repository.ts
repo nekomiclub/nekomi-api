@@ -111,6 +111,9 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
     Logger.info(`[${this.RepositoryName}]: New document was created. [id=${body.id};username=${body.username}]`);
 
+    // Emit event
+    this.args.updateSearch = true;
+
     return body;
   }
 

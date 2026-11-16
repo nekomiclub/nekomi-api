@@ -18,6 +18,7 @@ import { joinStrings } from '~/utils/utils.js';
 
 
 class SearchService<T extends object> {
+  private client: Meilisearch | undefined;
   private index: Index | undefined;
 
   constructor(
@@ -38,12 +39,12 @@ class SearchService<T extends object> {
 
     const keys = this.args.searchKeys.map(String);
 
-    const client = new Meilisearch({
+    this.client = new Meilisearch({
       host: env('MEILISEARCH_URI')!,
       apiKey: env('MEILISEARCH_API_KEY')!,
     });
 
-    this.index = client.index(joinStrings(isProduction && 'prod', isDevelopment && 'dev', this.args.indexName).replace(/\s/, '_'));
+    this.index = this.client.index(joinStrings(isProduction && 'prod', isDevelopment && 'dev', this.args.indexName).replace(/\s/, '_'));
 
     await this.index.updateSettings({
       searchableAttributes: keys,
@@ -76,7 +77,23 @@ class SearchService<T extends object> {
 
     await this.index.addDocuments([this._toSlim(document, keys)]);
 
-    if (isDevelopment) Logger.verbose(`[${this.args.indexName}]: Search updated`);
+    if (isDevelopment) Logger.verbose(`[${this.args.indexName}]: Document updated. [_id=${_id}]`);
+  }
+
+
+
+  /** Delete the document from index */
+  async deleteDocument(_id: ObjectId) {
+    if (!this.index) throw new NekoError('sys:document_not_initialized', 'Meilisearch index is not initialized');
+
+    const task = await this.index.deleteDocument(_id.toHexString());
+    const result = await this.client?.tasks.waitForTask(task);
+
+    if (result?.status === 'failed') {
+      Logger.error(`[${this.args.indexName}]: Delete failed`, result.error);
+    }
+
+    Logger.debug(`[${this.args.indexName}]: Document deleted. [status=${result?.status};deleted=${result?.details?.deletedDocuments}]`);
   }
 
 

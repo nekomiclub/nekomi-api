@@ -69,7 +69,8 @@ describe('TeamRepository', () => {
     it('should store new document', async () => {
       const name = 'супер адмін';
 
-      const result = await TeamRepository.insertOne(makeInput({ name }));
+      const repo = new TeamRepositoryClass();
+      const result = await repo.insertOne(makeInput({ name }));
 
       expect(await TeamRepository.findOne({ id: result.id })).toMatchObject({
         name,
@@ -78,6 +79,9 @@ describe('TeamRepository', () => {
         cover: conf.variables.default_team_cover_url,
         about: null,
       });
+
+      // Ensure that search updated
+      expect(repo.__args.updateSearch).toBeTruthy();
     });
 
 

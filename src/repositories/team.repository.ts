@@ -95,6 +95,9 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
     Logger.info(`[${this.RepositoryName}]: New document was created. [id=${body.id};name=${body.name}]`);
 
+    // Emit event
+    this.args.updateSearch = true;
+
     return body;
   }
 
