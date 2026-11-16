@@ -11,7 +11,7 @@ export const TEAM_ROLE_ENUM = z.enum({
   EDITOR: 'editor',
   MEMBER: 'member',
   PENDING: 'pending',
-});
+}).openapi('TEAM_ROLE_ENUM');
 
 /* --------------------- */
 /* Team member schema    */

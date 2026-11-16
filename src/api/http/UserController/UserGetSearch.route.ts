@@ -1,12 +1,16 @@
 import z from 'zod';
 
 import { UserSearchResultSchema } from '~/repositories/domain/user.schema.js';
-import { UserRepositoryClass } from '~/repositories/user.repository.js';
-import { Middleware } from '~/services/MiddlewareService.js';
+import DTS from '~/services/DataTransferService.js';
 import { registry } from '~/services/openapi/registry.js';
+import { UserSearchService } from '~/services/Search.service.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
+
+const RequestQueryParamsSchema = z.object({
+  q: z.string(),
+});
 
 const ResponseSchema = CreateResponseSchema(z.object({
   results: UserSearchResultSchema.array()
@@ -17,8 +21,11 @@ const ResponseSchema = CreateResponseSchema(z.object({
 registry.registerPath({
   method: 'get',
   path: '/user/search',
-  summary: '[DISABLED] Search users',
+  summary: 'Search users',
   tags: ['User Router'],
+  request: {
+    query: RequestQueryParamsSchema
+  },
   responses: {
     200: {
       description: 'Users searched',
@@ -37,7 +44,10 @@ registry.registerPath({
  * Search users
  */
 const endpoint = HandleRequest(async (req, res) => {
-  const repo = new UserRepositoryClass();
+  const { q } = RequestQueryParamsSchema.parse(req.query);
+
+  const search = await UserSearchService.search(q);
+  const results = search.map(DTS.toUserSearchResult);
 
 
 
@@ -45,16 +55,14 @@ const endpoint = HandleRequest(async (req, res) => {
     ok: true,
     message: 'Users searched',
     data: {
-      results: [],
+      results,
     }
   }, ResponseSchema));
 });
 
 
 
-export default EndpointMiddlewares([
-  Middleware.CheckAPIKey(),
-], endpoint);
+export default EndpointMiddlewares([], endpoint);
 
 
 

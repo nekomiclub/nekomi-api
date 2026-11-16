@@ -1,11 +1,16 @@
 import z from 'zod';
 
-import { AnimeSearchResult, AnimeSearchResultSchema } from '~/repositories/domain/anime.schema.js';
-import { Middleware } from '~/services/MiddlewareService.js';
+import { AnimeSearchResultSchema } from '~/repositories/domain/anime.schema.js';
+import DTS from '~/services/DataTransferService.js';
 import { registry } from '~/services/openapi/registry.js';
+import { AnimeSearchService } from '~/services/Search.service.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
+
+const RequestQueryParamsSchema = z.object({
+  q: z.string(),
+});
 
 const ResponseSchema = CreateResponseSchema(z.object({
   results: AnimeSearchResultSchema.array(),
@@ -16,8 +21,11 @@ const ResponseSchema = CreateResponseSchema(z.object({
 registry.registerPath({
   method: 'get',
   path: '/anime/search',
-  summary: '[DISABLED] Search anime',
+  summary: 'Search anime',
   tags: ['Anime Router'],
+  request: {
+    query: RequestQueryParamsSchema
+  },
   responses: {
     200: {
       description: 'Anime searched',
@@ -36,7 +44,10 @@ registry.registerPath({
  * Search anime documents
  */
 const endpoint = HandleRequest(async (req, res) => {
-  const results: AnimeSearchResult[] = [];
+  const { q } = RequestQueryParamsSchema.parse(req.query);
+
+  const search = await AnimeSearchService.search(q);
+  const results = search.map(DTS.toAnimeSearchResult);
 
 
 
@@ -51,12 +62,11 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
 
-export default EndpointMiddlewares([
-  Middleware.CheckAPIKey(),
-], endpoint);
+export default EndpointMiddlewares([], endpoint);
 
 
 
 export const AnimeGetSearchRouteSchemas = {
+  RequestQueryParamsSchema,
   ResponseSchema,
 };

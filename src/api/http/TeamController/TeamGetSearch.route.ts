@@ -1,11 +1,16 @@
 import z from 'zod';
 
 import { TeamSearchResultSchema } from '~/repositories/domain/team.schema.js';
-import { Middleware } from '~/services/MiddlewareService.js';
+import DTS from '~/services/DataTransferService.js';
 import { registry } from '~/services/openapi/registry.js';
+import { TeamSearchService } from '~/services/Search.service.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
+
+const RequestQueryParamsSchema = z.object({
+  q: z.string(),
+});
 
 const ResponseSchema = CreateResponseSchema(z.object({
   results: TeamSearchResultSchema.array()
@@ -16,8 +21,11 @@ const ResponseSchema = CreateResponseSchema(z.object({
 registry.registerPath({
   method: 'get',
   path: '/team/search',
-  summary: '[DISABLED] Search teams',
+  summary: 'Search teams',
   tags: ['Team Router'],
+  request: {
+    query: RequestQueryParamsSchema
+  },
   responses: {
     200: {
       description: 'Teams searched',
@@ -33,20 +41,25 @@ registry.registerPath({
 
 
 const endpoint = HandleRequest(async (req, res) => {
+  const { q } = RequestQueryParamsSchema.parse(req.query);
+
+  const search = await TeamSearchService.search(q);
+  const results = search.map(DTS.toTeamSearchResult);
+
+
+
   return res.status(200).json(SendResponse({
     ok: true,
     message: 'Teams searched',
     data: {
-      results: [],
+      results,
     }
   }, ResponseSchema));
 });
 
 
 
-export default EndpointMiddlewares([
-  Middleware.CheckAPIKey(),
-], endpoint);
+export default EndpointMiddlewares([], endpoint);
 
 
 
