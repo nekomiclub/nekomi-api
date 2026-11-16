@@ -57,7 +57,7 @@ export async function main() {
 
   takeIn('grab_aggregate');
 
-  const documents = await AnimeRepository._aggregate([
+  const documents = await AnimeRepository.aggregate([
     {
       $match: {
         title_en: { $ne: null }

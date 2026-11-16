@@ -1,3 +1,4 @@
+import { Filter } from 'mongodb';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import z from 'zod';
 
@@ -27,7 +28,22 @@ const schema = z.object({
 
 const collection = Mongo.collection('unified', schema);
 
-const UnifiedRepository = new UnifiedRepositoryClass(collection, schema, false);
+
+
+// Create proxy repository to test protected internal methods
+type RepositoryType = z.infer<typeof schema>;
+
+class UnifiedProxyRepositoryClass extends UnifiedRepositoryClass<RepositoryType> {
+  insertOne(input: RepositoryType) { return this._insertOne(input); }
+  insertMany(inputs: RepositoryType[]) { return this._insertMany(inputs); }
+  deleteOne(filter: Filter<RepositoryType>) { return this._deleteOne(filter); }
+  deleteMany(filter?: Filter<RepositoryType>) { return this._deleteMany(filter); }
+  replaceOne(filter: Filter<RepositoryType>, input: RepositoryType) { return this._replaceOne(filter, input); }
+}
+
+const UnifiedProxyRepository = new UnifiedProxyRepositoryClass(collection, schema, false);
+
+
 
 const entities = () => getDb().collection('unified');
 
@@ -49,8 +65,8 @@ afterAll(stopMongo);
 describe('UnifiedRepository', () => {
   describe('insertOne', () => {
     it('should insert new document', async () => {
-      await UnifiedRepository._insertOne(makeInput({ id }));
-      await UnifiedRepository._insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
 
       expect(await entities().countDocuments({ id })).toBe(2);
     });
@@ -60,7 +76,7 @@ describe('UnifiedRepository', () => {
 
   describe('insertMany', () => {
     it('should insert many documents', async () => {
-      await UnifiedRepository._insertMany([
+      await UnifiedProxyRepository.insertMany([
         makeInput({ id }),
         makeInput({ id }),
         makeInput({ id }),
@@ -74,9 +90,9 @@ describe('UnifiedRepository', () => {
 
   describe('find', () => {
     it('should not find document', async () => {
-      await UnifiedRepository._insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
 
-      const found = await UnifiedRepository.find({ id: 'missing' });
+      const found = await UnifiedProxyRepository.find({ id: 'missing' });
 
       expect(found.length).toBe(0);
     });
@@ -84,11 +100,11 @@ describe('UnifiedRepository', () => {
 
 
     it('should find document with limit', async () => {
-      await UnifiedRepository._insertOne(makeInput({ id }));
-      await UnifiedRepository._insertOne(makeInput({ id }));
-      await UnifiedRepository._insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
 
-      const found = await UnifiedRepository.find({ id }, { limit: 2 });
+      const found = await UnifiedProxyRepository.find({ id }, { limit: 2 });
 
       expect(found.length).toBe(2);
     });
@@ -96,11 +112,11 @@ describe('UnifiedRepository', () => {
 
 
     it('should find document with sort', async () => {
-      await UnifiedRepository._insertOne(makeInput({ id, order: 1 }));
-      await UnifiedRepository._insertOne(makeInput({ id, order: 2 }));
-      await UnifiedRepository._insertOne(makeInput({ id, order: 3 }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id, order: 1 }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id, order: 2 }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id, order: 3 }));
 
-      const found = await UnifiedRepository.find({ id }, { sort: { order: 'desc' } });
+      const found = await UnifiedProxyRepository.find({ id }, { sort: { order: 'desc' } });
 
       expect(found[0].order).toBe(3);
       expect(found.length).toBe(3);
@@ -111,9 +127,9 @@ describe('UnifiedRepository', () => {
 
   describe('findOne', () => {
     it('should find single document', async () => {
-      await UnifiedRepository._insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
 
-      const found = await UnifiedRepository.findOne({ id });
+      const found = await UnifiedProxyRepository.findOne({ id });
 
       expect(found).toMatchObject({ id });
     });
@@ -121,7 +137,7 @@ describe('UnifiedRepository', () => {
 
 
     it('should throw error if document is not found', async () => {
-      await expect(UnifiedRepository.findOne({
+      await expect(UnifiedProxyRepository.findOne({
         id: 'missing'
       })).rejects.toMatchObject({ code: 'sys:not_found' });
     });
@@ -131,9 +147,9 @@ describe('UnifiedRepository', () => {
 
   describe('safeFindOne', () => {
     it('should find single document', async () => {
-      await UnifiedRepository._insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
 
-      const found = await UnifiedRepository.safeFindOne({ id });
+      const found = await UnifiedProxyRepository.safeFindOne({ id });
 
       expect(found).toMatchObject({ id });
     });
@@ -141,7 +157,7 @@ describe('UnifiedRepository', () => {
 
 
     it('should return null if document is not found', async () => {
-      expect(await UnifiedRepository.safeFindOne({ id: 'missing' })).toBeNull();
+      expect(await UnifiedProxyRepository.safeFindOne({ id: 'missing' })).toBeNull();
     });
   });
 
@@ -149,10 +165,10 @@ describe('UnifiedRepository', () => {
 
   describe('deleteOne', () => {
     it('should delete single document', async () => {
-      await UnifiedRepository._insertOne(makeInput({ id }));
-      await UnifiedRepository._insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
 
-      const result = await UnifiedRepository._deleteOne({ id });
+      const result = await UnifiedProxyRepository.deleteOne({ id });
 
       expect(result.deletedCount).toBe(1);
       expect(await entities().countDocuments({ id })).toBe(1);
@@ -161,7 +177,7 @@ describe('UnifiedRepository', () => {
 
 
     it('should delete single document even if it is not exist', async () => {
-      const result = await UnifiedRepository._deleteOne({ id: 'missing' });
+      const result = await UnifiedProxyRepository.deleteOne({ id: 'missing' });
 
       expect(result.deletedCount).toBe(0);
     });
@@ -171,11 +187,11 @@ describe('UnifiedRepository', () => {
 
   describe('deleteMany', () => {
     it('should delete many documents', async () => {
-      await UnifiedRepository._insertOne(makeInput({ id }));
-      await UnifiedRepository._insertOne(makeInput({ id }));
-      await UnifiedRepository._insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
 
-      const result = await UnifiedRepository._deleteMany({ id });
+      const result = await UnifiedProxyRepository.deleteMany({ id });
 
       expect(result.deletedCount).toBe(3);
       expect(await entities().countDocuments({ id })).toBe(0);
@@ -184,7 +200,7 @@ describe('UnifiedRepository', () => {
 
 
     it('should delete many documents even if they are not exist', async () => {
-      const result = await UnifiedRepository._deleteMany({ id: 'missing' });
+      const result = await UnifiedProxyRepository.deleteMany({ id: 'missing' });
 
       expect(result.deletedCount).toBe(0);
     });
@@ -194,9 +210,9 @@ describe('UnifiedRepository', () => {
 
   describe('replaceOne', () => {
     it('should replace single document', async () => {
-      await UnifiedRepository._insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
 
-      await UnifiedRepository._replaceOne({ id }, makeInput({
+      await UnifiedProxyRepository.replaceOne({ id }, makeInput({
         id: '2'
       }));
 
@@ -209,9 +225,9 @@ describe('UnifiedRepository', () => {
 
   describe('get document()', () => {
     it('should return document after init()', async () => {
-      await UnifiedRepository._insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
 
-      const repo = new UnifiedRepositoryClass(collection, schema);
+      const repo = new UnifiedProxyRepositoryClass(collection, schema);
 
       await repo.init({ id });
 
@@ -221,9 +237,9 @@ describe('UnifiedRepository', () => {
 
 
     it('should return document after insertOne', async () => {
-      const repo = new UnifiedRepositoryClass(collection, schema);
+      const repo = new UnifiedProxyRepositoryClass(collection, schema);
 
-      await repo._insertOne(makeInput({ id }));
+      await repo.insertOne(makeInput({ id }));
 
       expect(repo.document).toMatchObject({ id });
     });
@@ -231,12 +247,12 @@ describe('UnifiedRepository', () => {
 
 
     it('should throw error if internal document is undefined or emit is false', async () => {
-      const repo = new UnifiedRepositoryClass(collection, schema);
+      const repo = new UnifiedProxyRepositoryClass(collection, schema);
 
-      await UnifiedRepository._insertOne(makeInput({ id }));
+      await UnifiedProxyRepository.insertOne(makeInput({ id }));
 
       expect(() => repo.document).toThrow(expect.objectContaining({ code: 'sys:document_not_initialized' })); // Not initialized
-      expect(() => UnifiedRepository.document).toThrow(expect.objectContaining({ code: 'sys:document_not_initialized' })); // Emit disabled
+      expect(() => UnifiedProxyRepository.document).toThrow(expect.objectContaining({ code: 'sys:document_not_initialized' })); // Emit disabled
     });
   });
 

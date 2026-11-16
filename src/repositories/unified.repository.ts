@@ -54,8 +54,8 @@ class UnifiedRepositoryClass<RepositoryType extends object> {
 
 
 
-  /** Insert single document. Will emit internal document. @note DO NOT USE RAW METHOD IN PRODUCTION */
-  async _insertOne(input: RepositoryType): Promise<InsertOneResult<RepositoryType>> {
+  /** Insert single document. Will emit internal document. */
+  protected async _insertOne(input: RepositoryType): Promise<InsertOneResult<RepositoryType>> {
     const parsed = this.schema.parse(input) as OptionalUnlessRequiredId<RepositoryType>;
 
     const inserted = await this.collection.insertOne(parsed);
@@ -70,8 +70,8 @@ class UnifiedRepositoryClass<RepositoryType extends object> {
 
 
 
-  /** Insert many document @note DO NOT USE RAW METHOD IN PRODUCTION */
-  async _insertMany(inputs: RepositoryType[]): Promise<InsertManyResult<RepositoryType>> {
+  /** Insert many document */
+  protected async _insertMany(inputs: RepositoryType[]): Promise<InsertManyResult<RepositoryType>> {
     const parsed = inputs.map(el => this.schema.parse(el)) as OptionalUnlessRequiredId<RepositoryType>[];
 
     return await this.collection.insertMany(parsed);
@@ -119,22 +119,22 @@ class UnifiedRepositoryClass<RepositoryType extends object> {
 
 
 
-  /** Delete single document matching filter @note DO NOT USE RAW METHOD IN PRODUCTION */
-  async _deleteOne(filter: Filter<RepositoryType>): Promise<DeleteResult> {
+  /** Delete single document matching filter */
+  protected async _deleteOne(filter: Filter<RepositoryType>): Promise<DeleteResult> {
     return await this.collection.deleteOne(filter);
   }
 
 
 
-  /** Delete many documents matching filter @note DO NOT USE RAW METHOD IN PRODUCTION */
-  async _deleteMany(filter?: Filter<RepositoryType>): Promise<DeleteResult> {
+  /** Delete many documents matching filter */
+  protected async _deleteMany(filter?: Filter<RepositoryType>): Promise<DeleteResult> {
     return await this.collection.deleteMany(filter);
   }
 
 
 
-  /** Replace single document matching filter @note DO NOT USE RAW METHOD IN PRODUCTION */
-  async _replaceOne(filter: Filter<RepositoryType>, input: RepositoryType): Promise<UpdateResult<RepositoryType>> {
+  /** Replace single document matching filter */
+  protected async _replaceOne(filter: Filter<RepositoryType>, input: RepositoryType): Promise<UpdateResult<RepositoryType>> {
     const parsed = this.schema.parse(input) as RepositoryType;
 
     return await this.collection.replaceOne(filter, parsed);
@@ -143,7 +143,7 @@ class UnifiedRepositoryClass<RepositoryType extends object> {
 
 
   /** MongoDB aggregate */
-  async _aggregate(pipeline: Document[]): Promise<WithId<RepositoryType>[]> {
+  async aggregate(pipeline: Document[]): Promise<WithId<RepositoryType>[]> {
     const documents = await this.collection.aggregate(pipeline).toArray();
 
     return documents as WithId<RepositoryType>[];
