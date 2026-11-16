@@ -5,7 +5,7 @@ import { ZodError } from 'zod';
 // Mocks
 // ---------------------------------------------------------------------------
 
-vi.mock('~/services/MongoDB.service.js', async () => {
+vi.mock('~/services/mongo-db.service.js', async () => {
   const { createMongoServiceMock } = await import('../_helpers/mongo.js');
   return createMongoServiceMock();
 });
