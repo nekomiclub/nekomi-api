@@ -1,3 +1,5 @@
+import EventEmitter from 'events';
+import { ObjectId } from 'mongodb';
 import { transliterate } from 'transliteration';
 import z, { ZodType } from 'zod';
 
@@ -24,10 +26,17 @@ type RepositoryType = AnimeEntity // Repository object interface
 const _schema = AnimeSchema; // General data schema
 const _collection = Mongo.collection('animes', _schema); // Mongo collection
 
+export const AnimeRepositoryEvents = new EventEmitter<{
+  update_search: [_id: ObjectId];
+}>();
+
 
 
 export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType> {
   readonly RepositoryName = 'AnimeRepository';
+  private args = {
+    updateSearch: false
+  };
 
 
 
@@ -37,12 +46,22 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
 
 
 
+  get __args() {
+    return this.args;
+  }
+
+
+
+
   async save() {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     this._doc.updated_at = getUTC().ISO;
 
     await this._save();
+
+    // Emit event
+    if (this.args.updateSearch) AnimeRepositoryEvents.emit('update_search', this._doc._id);
 
     Logger.debug(`[${this.RepositoryName}]: Document updated. [id=${this._doc.id}]`);
   }
@@ -190,6 +209,9 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
 
       await this.setSlug(slug);
     }
+
+    // Emit event
+    this.args.updateSearch = true;
   }
 
 

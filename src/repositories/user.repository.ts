@@ -1,4 +1,7 @@
 
+import EventEmitter from 'events';
+import { ObjectId } from 'mongodb';
+
 import conf from '~/conf.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
 import AnimeRepository from '~/repositories/anime.repository.js';
@@ -22,10 +25,17 @@ type RepositoryType = UserEntity // Repository object interface
 const _schema = UserSchema; // General data schema
 const _collection = Mongo.collection('users', _schema); // Mongo collection
 
+export const UserRepositoryEvents = new EventEmitter<{
+  update_search: [_id: ObjectId];
+}>();
+
 
 
 export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> {
   readonly RepositoryName = 'UserRepository';
+  private args = {
+    updateSearch: false
+  };
 
 
 
@@ -35,12 +45,21 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
 
+  get __args() {
+    return this.args;
+  }
+
+
+
   async save() {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     this._doc.updated_at = getUTC().ISO;
 
     await this._save();
+
+    // Emit event
+    if (this.args.updateSearch) UserRepositoryEvents.emit('update_search', this._doc._id);
 
     Logger.debug(`[${this.RepositoryName}]: Document updated. [id=${this._doc.id}]`);
   }
@@ -125,6 +144,9 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
     this._doc.username = username;
     this._doc.username_changed_at = getUTC().ISO;
+
+    // Emit event
+    this.args.updateSearch = true;
   }
 
 

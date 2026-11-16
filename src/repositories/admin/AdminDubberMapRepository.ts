@@ -10,6 +10,7 @@ import AdminRepository from './AdminRepository.js';
 
 
 
+/** @deprecated */
 export default class AdminTeamMapRepositoryClass extends AdminRepository {
   constructor() {
     super();

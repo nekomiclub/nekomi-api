@@ -29,6 +29,7 @@ const model = mongoose.model<RepositoryType>('admin', schema);
 
 
 
+/** @deprecated */
 export default class AdminRepository extends UnifiedRepositoryClass<RepositoryType> {
   constructor() {
     super(model, queries);

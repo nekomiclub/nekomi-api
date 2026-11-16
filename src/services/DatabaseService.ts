@@ -12,6 +12,7 @@ const RETRY_TIMEOUT_MS = ms('5sec');
 
 
 
+/** @deprecated */
 class DatabaseServiceConstructor {
   private _retryAttemps = 0;
 
@@ -43,5 +44,6 @@ class DatabaseServiceConstructor {
 
 
 
+/** @deprecated */
 const DatabaseService = new DatabaseServiceConstructor();
 export default DatabaseService;

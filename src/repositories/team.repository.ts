@@ -1,4 +1,5 @@
-
+import EventEmitter from 'events';
+import { ObjectId } from 'mongodb';
 import { nanoid } from 'nanoid';
 import { transliterate } from 'transliteration';
 
@@ -23,16 +24,43 @@ type RepositoryType = TeamEntity // Repository object interface
 const _schema = TeamSchema; // General data schema
 const _collection = Mongo.collection('teams', _schema); // Mongo collection
 
+export const TeamRepositoryEvents = new EventEmitter<{
+  update_search: [_id: ObjectId];
+}>();
+
 
 
 export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> {
   readonly RepositoryName = 'TeamRepository';
+  private args = {
+    updateSearch: false
+  };
 
 
 
   constructor(
     emit = true
   ) { super(_collection, _schema, emit); }
+
+
+
+  get __args() {
+    return this.args;
+  }
+
+
+
+  async save() {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    await this._save();
+
+    // Emit event
+    if (this.args.updateSearch) TeamRepositoryEvents.emit('update_search', this._doc._id);
+
+    Logger.debug(`[${this.RepositoryName}]: Document updated. [id=${this._doc.id}]`);
+  }
+
 
 
 
@@ -72,16 +100,6 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
 
-  async save() {
-    if (!this._doc) throw new NekoError('sys:document_not_initialized');
-
-    await this._save();
-
-    Logger.debug(`[${this.RepositoryName}]: Document updated. [id=${this._doc.id}]`);
-  }
-
-
-
   /** Set team name & update them slug */
   async setName(name: string) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
@@ -99,6 +117,9 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
     this._doc.name = name;
     this._doc.slug = slug;
+
+    // Emit event
+    this.args.updateSearch = true;
   }
 
 

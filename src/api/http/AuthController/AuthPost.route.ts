@@ -108,7 +108,7 @@ const endpoint = HandleRequest(async (req, res) => {
       username: email.split('@')[0].toLowerCase().replace(/\s|-/, '_'),
     });
 
-    user = repo.document;
+    user = DTS.parse(repo.document);
   }
 
   // Prevent banned users from authorizing

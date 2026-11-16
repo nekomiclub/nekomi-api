@@ -197,6 +197,17 @@ describe('AnimeRepository', () => {
       await repo.setTitle({ en: 'new en title' });
       expect(repo.document.slug).toBe('new-en-title');
     });
+
+
+
+    it('should propagate search update flag', async () => {
+      const repo = new AnimeRepositoryClass();
+
+      await repo.insertOne(makeInput({}));
+      await repo.setTitle({ ja: 'any ja title' });
+
+      expect(repo.__args.updateSearch).toBeTruthy();
+    });
   });
 
 

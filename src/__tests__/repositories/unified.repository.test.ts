@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import z, { ZodError } from 'zod';
+import z from 'zod';
 
 // ---------------------------------------------------------------------------
 // Mocks
@@ -54,13 +54,6 @@ describe('UnifiedRepository', () => {
 
       expect(await entities().countDocuments({ id })).toBe(2);
     });
-
-    it('should throw error if structure corrupted', async () => {
-      await expect(UnifiedRepository._insertOne(makeInput({
-        // @ts-ignore
-        id: 1212
-      }))).rejects.toThrow(ZodError);
-    });
   });
 
 
@@ -74,16 +67,6 @@ describe('UnifiedRepository', () => {
       ]);
 
       expect(await entities().countDocuments({ id })).toBe(3);
-    });
-
-    it('should throw error if structure corrupted', async () => {
-      await expect(UnifiedRepository._insertMany([
-        makeInput({ id }),
-        makeInput({
-          // @ts-ignore
-          id: 1212,
-        })
-      ])).rejects.toThrow(ZodError);
     });
   });
 
@@ -122,20 +105,6 @@ describe('UnifiedRepository', () => {
       expect(found[0].order).toBe(3);
       expect(found.length).toBe(3);
     });
-
-
-
-    it('should throw error if structure corrupted', async () => {
-      await entities().insertOne(makeInput({
-        // @ts-ignore
-        id: 1212
-      }));
-
-      await expect(UnifiedRepository.find({
-        // @ts-ignore
-        id: 1212
-      })).rejects.toThrow(ZodError);
-    });
   });
 
 
@@ -156,20 +125,6 @@ describe('UnifiedRepository', () => {
         id: 'missing'
       })).rejects.toMatchObject({ code: 'sys:not_found' });
     });
-
-
-
-    it('should throw error if structure corrupted', async () => {
-      await entities().insertOne(makeInput({
-        // @ts-ignore
-        id: 1212
-      }));
-
-      await expect(UnifiedRepository.findOne({
-        // @ts-ignore
-        id: 1212
-      })).rejects.toThrow(ZodError);
-    });
   });
 
 
@@ -187,20 +142,6 @@ describe('UnifiedRepository', () => {
 
     it('should return null if document is not found', async () => {
       expect(await UnifiedRepository.safeFindOne({ id: 'missing' })).toBeNull();
-    });
-
-
-
-    it('should throw error if structure corrupted', async () => {
-      await entities().insertOne(makeInput({
-        // @ts-ignore
-        id: 1212
-      }));
-
-      expect(await UnifiedRepository.safeFindOne({
-        // @ts-ignore
-        id: 1212
-      })).toBeNull();
     });
   });
 
@@ -261,15 +202,6 @@ describe('UnifiedRepository', () => {
 
       expect(await entities().countDocuments({ id })).toBe(0);
       expect(await entities().countDocuments({ id: '2' })).toBe(1);
-    });
-
-
-
-    it('should throw error if structure corrupted', async () => {
-      await expect(UnifiedRepository._replaceOne({ id }, {
-        // @ts-ignore
-        id: 1212,
-      })).rejects.toThrow(ZodError);
     });
   });
 

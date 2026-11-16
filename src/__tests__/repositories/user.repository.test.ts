@@ -150,6 +150,17 @@ describe('UserRepository', () => {
 
 
 
+    it('should propagate search update flag', async () => {
+      const repo = new UserRepositoryClass();
+
+      await repo.insertOne(makeInput({}));
+      await repo.setUsername('newsuperusername');
+
+      expect(repo.__args.updateSearch).toBeTruthy();
+    });
+
+
+
     it('should throw error if username change is restricted', async () => {
       const repo = new UserRepositoryClass();
       await repo.insertOne(makeInput());

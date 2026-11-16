@@ -175,6 +175,17 @@ describe('TeamRepository', () => {
       await expect(repo.setName('a'.repeat(TeamValidators.limits.MAX_NAME_LENGTH + 1)))
         .rejects.toThrow(ZodError);
     });
+
+
+
+    it('should propagate search update flag', async () => {
+      const repo = new TeamRepositoryClass();
+
+      await repo.insertOne(makeInput({}));
+      await repo.setName('any name');
+
+      expect(repo.__args.updateSearch).toBeTruthy();
+    });
   });
 
 

@@ -14,11 +14,11 @@ type IFindArgs = {
 
 
 
-/** 
- * Unified mongo collection class
- * Provides internal document initialization & values update
+/**
+ * Unified repository class
+ * Provides CRUD access to mongodb & data validation
  */
-export class UnifiedCollectionClass<RepositoryType extends object> {
+class UnifiedRepositoryClass<RepositoryType extends object> {
   protected RepositoryName = 'UnifiedRepository (unassigned)';
   protected _doc: WithId<RepositoryType> | undefined;
 
@@ -26,7 +26,10 @@ export class UnifiedCollectionClass<RepositoryType extends object> {
 
   constructor(
     protected readonly collection: Collection<RepositoryType>,
-    protected readonly schema: ZodObject
+    protected readonly schema: ZodObject,
+
+    /** Whether to should emit internal document on insertOne */
+    protected emit = true,
   ) { }
 
 
@@ -48,38 +51,6 @@ export class UnifiedCollectionClass<RepositoryType extends object> {
 
     return DTS.parse(document);
   }
-
-
-
-  /** Save internal document in the database */
-  protected async _save() {
-    if (!this._doc) throw new NekoError('sys:document_not_initialized');
-
-    const { _id, ...data } = this._doc;
-
-    const parsed = this.schema.parse(data) as RepositoryType;
-
-    const result = await this.collection.replaceOne({ _id } as Filter<RepositoryType>, parsed);
-    if (!result.matchedCount) throw new NekoError('sys:modify_conflict');
-
-    return result;
-  }
-}
-
-
-
-/**
- * Unified repository class
- * Provides CRUD access to mongodb & data validation
- */
-class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedCollectionClass<RepositoryType> {
-  constructor(
-    protected readonly collection: Collection<RepositoryType>,
-    protected readonly schema: ZodObject,
-
-    /** Whether to should emit internal document on insertOne */
-    protected emit = true,
-  ) { super(collection, schema); }
 
 
 
@@ -126,19 +97,19 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
 
 
   /** Get single document matching filter */
-  public async findOne(filter: Filter<RepositoryType>): Promise<RepositoryType> {
+  public async findOne(filter: Filter<RepositoryType>): Promise<WithId<RepositoryType>> {
     const document = await this.collection.findOne(filter);
     if (!document) throw new NekoError('sys:not_found', `Requested document is not found`);
 
     // const parsed = DTS.parse(this.schema.parse(document));
 
-    return DTS.parse(document);
+    return document;
   }
 
 
 
   /** Get single document matching filter and preserved error */
-  public async safeFindOne(filter: Filter<RepositoryType>): Promise<RepositoryType | null> {
+  public async safeFindOne(filter: Filter<RepositoryType>): Promise<WithId<RepositoryType> | null> {
     try {
       return await this.findOne(filter);
     } catch (e) {
@@ -172,10 +143,26 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
 
 
   /** MongoDB aggregate */
-  async _aggregate(pipeline: Document[]): Promise<RepositoryType[]> {
+  async _aggregate(pipeline: Document[]): Promise<WithId<RepositoryType>[]> {
     const documents = await this.collection.aggregate(pipeline).toArray();
 
-    return documents.map(DTS.parse);
+    return documents as WithId<RepositoryType>[];
+  }
+
+
+
+  /** Save internal document in the database */
+  protected async _save() {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    const { _id, ...data } = this._doc;
+
+    const parsed = this.schema.parse(data) as RepositoryType;
+
+    const result = await this.collection.replaceOne({ _id } as Filter<RepositoryType>, parsed);
+    if (!result.matchedCount) throw new NekoError('sys:modify_conflict');
+
+    return result;
   }
 }
 

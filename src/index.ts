@@ -6,7 +6,7 @@ import cors from 'cors';
 import express from 'express';
 
 import Mongo from '~/services/MongoDB.service.js';
-import { AnimeSearchService, TeamSearchService, UserSearchService } from '~/services/Search.service.js';
+import { setupSearch } from '~/services/Search.service.js';
 import env from '~/utils/env.js';
 
 import AnimeRouter from './api/http/AnimeController/_router.js';
@@ -64,7 +64,12 @@ async function runtime() {
 
     //* === Establish database connection
     await DatabaseService.connect();
-    await Mongo.connect();
+    if (!isTesting) await Mongo.connect();
+
+
+
+    //* === Init search services
+    if (!isTesting) await setupSearch();
 
 
 
@@ -87,15 +92,6 @@ async function runtime() {
       HTTP: http://${env('HOST')}:${env('PORT')}
       ----------------------------\n\n`);
     }
-
-
-
-    //* === Init search services
-    if (!isTesting) await Promise.all([
-      TeamSearchService.init(),
-      UserSearchService.init(),
-      AnimeSearchService.init(),
-    ]);
 
 
 
