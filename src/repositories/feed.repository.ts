@@ -2,7 +2,7 @@ import { DeleteResult } from 'mongodb';
 
 import AnimeRepository from '~/repositories/anime.repository.js';
 import { CreateFeedSchema, FeedEntity, FeedSchema, ICreateFeedEntitySchema } from '~/repositories/domain/feed.schema.js';
-import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
+import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
 import Mongo from '~/services/MongoDB.service.js';
@@ -18,6 +18,21 @@ const _schema = FeedSchema; // General data schema
 const _collection = Mongo.collection('feeds', _schema); // Mongo collection
 
 
+export class FeedCollectionClass extends UnifiedCollectionClass<RepositoryType> {
+  readonly RepositoryName = 'FeedCollection';
+
+  constructor() { super(_collection, _schema); }
+
+
+
+  async save() {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    await this._save();
+
+    Logger.debug(`[${this.RepositoryName}]: Document updated. [animeId=${this._doc.anime_id}]`);
+  }
+}
 
 export class FeedRepositoryClass extends UnifiedRepositoryClass<RepositoryType> {
   readonly RepositoryName = 'FeedRepository';

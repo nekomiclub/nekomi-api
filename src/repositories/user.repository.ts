@@ -8,7 +8,7 @@ import AnimeRepository from '~/repositories/anime.repository.js';
 import UserEntity, { CreateUserSchema, ICreateUserEntity, USER_LIB_TYPE_ENUM, USER_RESTRICTION_ENUM, UserEntityLib, UserEntityViewProgress, UserSchema, UserValidators, UserViewProgressSchema } from '~/repositories/domain/user.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import TeamRepository from '~/repositories/team.repository.js';
-import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
+import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
 import Mongo from '~/services/MongoDB.service.js';
@@ -30,6 +30,24 @@ export const UserRepositoryEvents = new EventEmitter<{
 }>();
 
 
+
+export class UserCollectionClass extends UnifiedCollectionClass<RepositoryType> {
+  readonly RepositoryName = 'UserCollection';
+
+  constructor() { super(_collection, _schema); }
+
+
+
+  async save() {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    this._doc.updated_at = getUTC().ISO;
+
+    await this._save();
+
+    Logger.debug(`[${this.RepositoryName}]: Document updated. [id=${this._doc.id}]`);
+  }
+}
 
 export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> {
   readonly RepositoryName = 'UserRepository';

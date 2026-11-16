@@ -3,7 +3,7 @@ import { nanoid } from 'nanoid';
 import { transliterate } from 'transliteration';
 
 import RoleEntity, { CreateRoleSchema, ICreateRoleEntity, ROLE_PERMISSION_ENUM, RoleSchema } from '~/repositories/domain/role.schema.js';
-import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
+import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
 import Mongo from '~/services/MongoDB.service.js';
@@ -21,6 +21,22 @@ const _schema = RoleSchema; // General data schema
 const _collection = Mongo.collection('roles', _schema); // Mongo collection
 
 
+
+export class RoleCollectionClass extends UnifiedCollectionClass<RepositoryType> {
+  readonly RepositoryName = 'RoleCollection';
+
+  constructor() { super(_collection, _schema); }
+
+
+
+  async save() {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    await this._save();
+
+    Logger.debug(`[${this.RepositoryName}]: Document updated. [id=${this._doc.id}]`);
+  }
+}
 
 export class RoleRepositoryClass extends UnifiedRepositoryClass<RepositoryType> {
   readonly RepositoryName = 'RoleRepository';

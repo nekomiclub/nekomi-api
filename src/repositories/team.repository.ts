@@ -6,7 +6,7 @@ import { transliterate } from 'transliteration';
 import conf from '~/conf.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
 import TeamEntity, { CreateTeamSchema, ICreateTeamEntity, TeamSchema, TeamValidators } from '~/repositories/domain/team.schema.js';
-import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
+import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
 import Mongo from '~/services/MongoDB.service.js';
@@ -29,6 +29,24 @@ export const TeamRepositoryEvents = new EventEmitter<{
 }>();
 
 
+
+export class TeamCollectionClass extends UnifiedCollectionClass<RepositoryType> {
+  readonly RepositoryName = 'TeamCollection';
+
+  constructor() { super(_collection, _schema); }
+
+
+
+  async save() {
+    if (!this._doc) throw new NekoError('sys:document_not_initialized');
+
+    await this._save();
+
+    this._doc.updated_at = getUTC().ISO;
+
+    Logger.debug(`[${this.RepositoryName}]: Document updated. [id=${this._doc.id}]`);
+  }
+}
 
 export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> {
   readonly RepositoryName = 'TeamRepository';
