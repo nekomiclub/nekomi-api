@@ -157,18 +157,18 @@ export const CreateUserSchema = z.object({
 export type USER_RESTRICTION_ENUM = z.infer<typeof USER_RESTRICTION_ENUM>
 export type USER_LIB_TYPE_ENUM = z.infer<typeof USER_LIB_TYPE_ENUM>
 
-export type UserEntitySession = z.infer<typeof UserSessionSchema>
+export type UserSession = z.infer<typeof UserSessionSchema>
 
-export type UserEntityLib = z.infer<typeof UserLibSchema>
+export type UserLib = z.infer<typeof UserLibSchema>
 
-export type UserEntityViewProgress = z.infer<typeof UserViewProgressSchema>
+export type UserViewProgress = z.infer<typeof UserViewProgressSchema>
 
 export type UserEntity = z.infer<typeof UserSchema>
-export type UserEntityPublic = z.infer<typeof UserPublicSchema>
-export type UserEntityMinified = z.infer<typeof UserMinifiedSchema>
-export type UserEntitySearchResult = z.infer<typeof UserSearchResultSchema>
+export type UserPublic = z.infer<typeof UserPublicSchema>
+export type UserMinified = z.infer<typeof UserMinifiedSchema>
+export type UserSearchResult = z.infer<typeof UserSearchResultSchema>
 
-export type ICreateUserEntity = z.infer<typeof CreateUserSchema>
+export type ICreateUserEntityPayload = z.infer<typeof CreateUserSchema>
 
 
 

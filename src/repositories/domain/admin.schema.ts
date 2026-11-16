@@ -68,11 +68,11 @@ export type AdminEntity<S extends ADMIN_SLUG_ENUM, D> = {
   data: D
 }
 
-export type AdminEntityTeamMapData = z.infer<typeof AdminTeamMapDataSchema>
-export type AdminEntityTeamsMap = z.infer<typeof AdminTeamsMapSchema>
+export type AdminTeamMapData = z.infer<typeof AdminTeamMapDataSchema>
+export type AdminTeamsMap = z.infer<typeof AdminTeamsMapSchema>
 
-export type AdminEntityPosterLocaleMapData = z.infer<typeof AdminPosterLocaleMapDataSchema>
-export type AdminEntityPosterLocaleMap = z.infer<typeof AdminPosterLocaleMapSchema>
+export type AdminPosterLocaleMapData = z.infer<typeof AdminPosterLocaleMapDataSchema>
+export type AdminPosterLocaleMap = z.infer<typeof AdminPosterLocaleMapSchema>
 
 
 

@@ -1,11 +1,11 @@
 import { DeleteResult } from 'mongodb';
 
 import AnimeRepository from '~/repositories/anime.repository.js';
-import { CreateFeedSchema, FeedEntity, FeedSchema, ICreateFeedEntitySchema } from '~/repositories/domain/feed.schema.js';
+import { CreateFeedSchema, FeedEntity, FeedSchema, ICreateFeedEntityPayload } from '~/repositories/domain/feed.schema.js';
 import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
-import Mongo from '~/services/MongoDB.service.js';
+import Mongo from '~/services/mongo-db.service.js';
 import { joinStrings } from '~/utils/utils.js';
 
 
@@ -56,7 +56,7 @@ export class FeedRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
   /** Insert single feed entity document. Will initialize repository document */
-  async insertOne(input: ICreateFeedEntitySchema): Promise<RepositoryType> {
+  async insertOne(input: ICreateFeedEntityPayload): Promise<RepositoryType> {
     const parsed = CreateFeedSchema.parse(input);
 
     // === Validate input

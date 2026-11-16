@@ -8,11 +8,11 @@ import conf from '~/conf.js';
 import { ANIME_GENRE_ENUM, ANIME_RATING_ENUM, ANIME_SEASON_ENUM, ANIME_STATUS_ENUM, ANIME_TYPE_ENUM } from '~/data/AnimePrimitives.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
 import { zISO } from '~/interfaces/types.js';
-import AnimeEntity, { AnimeEpisode, AnimeEpisodeSchema, AnimePosterNode, AnimeRelation, AnimeRelationSchema, AnimeSchedule, AnimeScheduleSchema, AnimeSchema, AnimeScreenshotNode, AnimeStudio, AnimeStudioSchema, AnimeValidators, CreateAnimeSchema, ICreateAnimeEntity } from '~/repositories/domain/anime.schema.js';
+import AnimeEntity, { AnimeEpisode, AnimeEpisodeSchema, AnimePosterNode, AnimeRelation, AnimeRelationSchema, AnimeSchedule, AnimeScheduleSchema, AnimeSchema, AnimeScreenshotNode, AnimeStudio, AnimeStudioSchema, AnimeValidators, CreateAnimeSchema, ICreateAnimeEntityPayload } from '~/repositories/domain/anime.schema.js';
 import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
-import Mongo from '~/services/MongoDB.service.js';
+import Mongo from '~/services/mongo-db.service.js';
 import createId, { createNanoId } from '~/utils/create-id.js';
 import createSlug from '~/utils/create-slug.js';
 import { getUTC, joinStrings, trimString } from '~/utils/utils.js';
@@ -87,7 +87,7 @@ export class AnimeRepositoryClass extends UnifiedRepositoryClass<RepositoryType>
 
 
   /** Insert single anime entity document. Will initialize repository document */
-  async insertOne(input: ICreateAnimeEntity) {
+  async insertOne(input: ICreateAnimeEntityPayload) {
     const parsed = CreateAnimeSchema.parse(input);
 
     const id = createId();

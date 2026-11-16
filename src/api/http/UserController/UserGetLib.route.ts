@@ -4,7 +4,7 @@ import AnimeRepository from '~/repositories/anime.repository.js';
 import { AnimeMinified, AnimeMinifiedSchema } from '~/repositories/domain/anime.schema.js';
 import { UserLibSchema, UserMinifiedSchema } from '~/repositories/domain/user.schema.js';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
-import DTS from '~/services/DataTransferService.js';
+import DTS from '~/services/dts.service.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';

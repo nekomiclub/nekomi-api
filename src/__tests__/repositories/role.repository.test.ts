@@ -13,7 +13,7 @@ vi.mock('~/services/MongoDB.service.js', async () => {
 import { ZodError } from 'zod';
 
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
-import RoleEntity, { ICreateRoleEntity, ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
+import RoleEntity, { ICreateRoleEntityPayload, ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import RoleRepository, { RoleRepositoryClass } from '~/repositories/role.repository.js';
 
 // ---------------------------------------------------------------------------
@@ -30,10 +30,10 @@ const makeEntity = (overrides: Partial<RoleEntity> = {}): RoleEntity => ({
   ...overrides,
 }) satisfies RoleEntity;
 
-const makeInput = (overrides: Partial<ICreateRoleEntity> = {}) => ({
+const makeInput = (overrides: Partial<ICreateRoleEntityPayload> = {}) => ({
   name: 'name',
   ...overrides,
-}) satisfies ICreateRoleEntity;
+}) satisfies ICreateRoleEntityPayload;
 
 beforeEach(clearDb);
 afterAll(stopMongo);

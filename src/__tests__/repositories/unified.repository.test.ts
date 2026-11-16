@@ -15,7 +15,7 @@ vi.mock('~/services/MongoDB.service.js', async () => {
 // Imports after mocks
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
 import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
-import Mongo from '~/services/MongoDB.service.js';
+import Mongo from '~/services/mongo-db.service.js';
 
 // ---------------------------------------------------------------------------
 // Helpers

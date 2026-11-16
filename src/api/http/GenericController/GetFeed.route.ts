@@ -4,10 +4,10 @@ import z from 'zod';
 import conf, { isDevelopment } from '~/conf.js';
 import AnimeRepository from '~/repositories/anime.repository.js';
 import { AnimeMinifiedSchema } from '~/repositories/domain/anime.schema.js';
-import { FeedEntityHydrated, FeedHydratedSchema } from '~/repositories/domain/feed.schema.js';
+import { FeedHydrated, FeedHydratedSchema } from '~/repositories/domain/feed.schema.js';
 import FeedRepository from '~/repositories/feed.repository.js';
 import CacheService from '~/services/CacheService.js';
-import DTS from '~/services/DataTransferService.js';
+import DTS from '~/services/dts.service.js';
 import Logger from '~/services/LoggerService.js';
 import { Middleware } from '~/services/MiddlewareService.js';
 import { registry } from '~/services/openapi/registry.js';
@@ -88,8 +88,8 @@ const endpoint = HandleRequest(async (req, res) => {
           poster: anime.posters.find(el => el.is_hero)?.original ?? anime.posters[0]?.original ?? conf.variables.default_anime_poster_url,
           cover: hero.cover_url,
           video: hero.video_url,
-        } satisfies FeedEntityHydrated;
-      }).filter(el => Boolean(el)) as FeedEntityHydrated[];
+        } satisfies FeedHydrated;
+      }).filter(el => Boolean(el)) as FeedHydrated[];
 
 
 

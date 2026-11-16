@@ -5,8 +5,8 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 
-import Mongo from '~/services/MongoDB.service.js';
-import { setupSearch } from '~/services/Search.service.js';
+import Mongo from '~/services/mongo-db.service.js';
+import { setupSearch } from '~/services/search.service.js';
 import env from '~/utils/env.js';
 
 import AnimeRouter from './api/http/AnimeController/_router.js';
@@ -16,7 +16,6 @@ import TeamRouter from './api/http/TeamController/_router.js';
 import UserRouter from './api/http/UserController/_router.js';
 import conf, { isTesting } from './conf.js';
 import Runtime from './runtime.js';
-import DatabaseService from './services/DatabaseService.js';
 import Logger from './services/LoggerService.js';
 import swaggerRouter from './services/openapi/swagger.js';
 import { handleNotFound, traceRequest } from './utils/http-utils.js';
@@ -63,7 +62,7 @@ async function runtime() {
 
 
     //* === Establish database connection
-    await DatabaseService.connect();
+    // await DatabaseService.connect();
     if (!isTesting) await Mongo.connect();
 
 

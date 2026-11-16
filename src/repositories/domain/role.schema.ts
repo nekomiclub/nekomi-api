@@ -36,7 +36,7 @@ export type ROLE_PERMISSION_ENUM = z.infer<typeof ROLE_PERMISSION_ENUM>
 
 export type RoleEntity = z.infer<typeof RoleSchema>
 
-export type ICreateRoleEntity = z.infer<typeof CreateRoleSchema>
+export type ICreateRoleEntityPayload = z.infer<typeof CreateRoleSchema>
 
 
 

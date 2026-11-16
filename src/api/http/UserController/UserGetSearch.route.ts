@@ -1,9 +1,9 @@
 import z from 'zod';
 
 import { UserSearchResultSchema } from '~/repositories/domain/user.schema.js';
-import DTS from '~/services/DataTransferService.js';
+import DTS from '~/services/dts.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import { UserSearchService } from '~/services/Search.service.js';
+import { UserSearchService } from '~/services/search.service.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 

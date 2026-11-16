@@ -5,13 +5,13 @@ import { ObjectId } from 'mongodb';
 import conf from '~/conf.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
 import AnimeRepository from '~/repositories/anime.repository.js';
-import UserEntity, { CreateUserSchema, ICreateUserEntity, USER_LIB_TYPE_ENUM, USER_RESTRICTION_ENUM, UserEntityLib, UserEntityViewProgress, UserSchema, UserValidators, UserViewProgressSchema } from '~/repositories/domain/user.schema.js';
+import UserEntity, { CreateUserSchema, ICreateUserEntityPayload, USER_LIB_TYPE_ENUM, USER_RESTRICTION_ENUM, UserLib, UserSchema, UserValidators, UserViewProgress, UserViewProgressSchema } from '~/repositories/domain/user.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import TeamRepository from '~/repositories/team.repository.js';
 import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
-import Mongo from '~/services/MongoDB.service.js';
+import Mongo from '~/services/mongo-db.service.js';
 import createId, { createUserLibId } from '~/utils/create-id.js';
 import replaceUpload from '~/utils/replace-upload.js';
 import { calcISO, getUTC } from '~/utils/utils.js';
@@ -85,7 +85,7 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
   /** Insert single user entity document. Will initialize repository document */
-  async insertOne(input: ICreateUserEntity): Promise<RepositoryType> {
+  async insertOne(input: ICreateUserEntityPayload): Promise<RepositoryType> {
     const parsed = CreateUserSchema.parse(input);
 
     const sameUsernameDocument = await this.safeFindOne({ username: parsed.username });
@@ -219,7 +219,7 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
   /** Edit if exist, append if not view progress record */
-  async setViewProgress(input: Omit<UserEntityViewProgress, 'updated_at'>) {
+  async setViewProgress(input: Omit<UserViewProgress, 'updated_at'>) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     // Validate input
@@ -358,7 +358,7 @@ export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
 
-  private _createLib(type: USER_LIB_TYPE_ENUM, is_public: boolean): UserEntityLib {
+  private _createLib(type: USER_LIB_TYPE_ENUM, is_public: boolean): UserLib {
     return {
       id: createUserLibId(),
       anime_ids: [],

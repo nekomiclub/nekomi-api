@@ -14,7 +14,7 @@ vi.mock('~/services/MongoDB.service.js', async () => {
 
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
 import conf from '~/conf.js';
-import TeamEntity, { ICreateTeamEntity, TeamValidators } from '~/repositories/domain/team.schema.js';
+import TeamEntity, { ICreateTeamEntityPayload, TeamValidators } from '~/repositories/domain/team.schema.js';
 import TeamRepository, { TeamRepositoryClass } from '~/repositories/team.repository.js';
 import { getUTC } from '~/utils/utils.js';
 
@@ -45,10 +45,10 @@ const makeEntity = (overrides: Partial<TeamEntity> = {}) => ({
   ...overrides,
 }) satisfies TeamEntity;
 
-const makeInput = (overrides: Partial<ICreateTeamEntity> = {}) => ({
+const makeInput = (overrides: Partial<ICreateTeamEntityPayload> = {}) => ({
   name: 'name',
   ...overrides,
-}) satisfies ICreateTeamEntity;
+}) satisfies ICreateTeamEntityPayload;
 
 beforeEach(clearDb);
 afterAll(stopMongo);

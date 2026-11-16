@@ -16,7 +16,7 @@ import { ZodError } from 'zod';
 
 import { clearDb, getDb, stopMongo } from '~/__tests__/_helpers/mongo.js';
 import { animeExists } from '~/__tests__/_helpers/repos.js';
-import { ICreateFeedEntitySchema } from '~/repositories/domain/feed.schema.js';
+import { ICreateFeedEntityPayload } from '~/repositories/domain/feed.schema.js';
 import FeedRepository from '~/repositories/feed.repository.js';
 
 // ---------------------------------------------------------------------------
@@ -27,12 +27,12 @@ const entities = () => getDb().collection('feeds');
 
 const anime_id = 'anime-1';
 
-const makeInput = (overrides: Partial<ICreateFeedEntitySchema> = {}) => ({
+const makeInput = (overrides: Partial<ICreateFeedEntityPayload> = {}) => ({
   anime_id,
   cover_url: 'https://example.com',
   video_url: 'https://example.com',
   ...overrides,
-}) satisfies ICreateFeedEntitySchema;
+}) satisfies ICreateFeedEntityPayload;
 
 beforeEach(clearDb);
 afterAll(stopMongo);

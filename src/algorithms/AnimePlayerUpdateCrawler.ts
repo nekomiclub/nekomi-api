@@ -9,9 +9,9 @@ import { AshdiPlType, IAshdiEpisode, IAshdiSeason } from '~/interfaces/external-
 import { ArgumentTypes } from '~/interfaces/types.js';
 import AdminTeamMapRepositoryClass from '~/repositories/admin/AdminDubberMapRepository.js';
 import AnimeRepository, { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
-import { ADMIN_SLUG_ENUM, AdminEntityTeamMapData } from '~/repositories/domain/admin.schema.js';
+import { ADMIN_SLUG_ENUM, AdminTeamMapData } from '~/repositories/domain/admin.schema.js';
 import { AnimePlayer, AnimePlayerTeam, AnimePlayerVOD } from '~/repositories/domain/anime.schema.js';
-import DTS from '~/services/DataTransferService.js';
+import DTS from '~/services/dts.service.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
 import StackServiceClass from '~/services/StackService.js';
@@ -33,7 +33,7 @@ interface IUnifiedEpisode {
 
 class AnimePlayerPlayerClass extends AnimeRepositoryClass {
   constructor(
-    readonly teams: AdminEntityTeamMapData[]
+    readonly teams: AdminTeamMapData[]
   ) {
     super();
   }
@@ -355,7 +355,7 @@ class AnimePlayerPlayerClass extends AnimeRepositoryClass {
 
 
 class AnimePlayerUpdateCrawlerClass {
-  private teams: AdminEntityTeamMapData[] = [];
+  private teams: AdminTeamMapData[] = [];
   private service: StackServiceClass<AnimeId>;
 
 

@@ -5,7 +5,7 @@ import { isDevelopment, isTesting } from '~/conf.js';
 import { USER_RESTRICTION_ENUM, UserMinifiedSchema, UserSessionSchema } from '~/repositories/domain/user.schema.js';
 import UserRepository, { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { AUTH_METHOD } from '~/schemas/auth.schema.js';
-import DTS from '~/services/DataTransferService.js';
+import DTS from '~/services/dts.service.js';
 import { ErrorConstructor, NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
 import { Middleware } from '~/services/MiddlewareService.js';
@@ -108,7 +108,7 @@ const endpoint = HandleRequest(async (req, res) => {
       username: email.split('@')[0].toLowerCase().replace(/\s|-/, '_'),
     });
 
-    user = DTS.parse(repo.document);
+    user = repo.document;
   }
 
   // Prevent banned users from authorizing

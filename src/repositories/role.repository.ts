@@ -2,11 +2,11 @@ import { DeleteResult } from 'mongodb';
 import { nanoid } from 'nanoid';
 import { transliterate } from 'transliteration';
 
-import RoleEntity, { CreateRoleSchema, ICreateRoleEntity, ROLE_PERMISSION_ENUM, RoleSchema } from '~/repositories/domain/role.schema.js';
+import RoleEntity, { CreateRoleSchema, ICreateRoleEntityPayload, ROLE_PERMISSION_ENUM, RoleSchema } from '~/repositories/domain/role.schema.js';
 import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
-import Mongo from '~/services/MongoDB.service.js';
+import Mongo from '~/services/mongo-db.service.js';
 import createId from '~/utils/create-id.js';
 import createSlug from '~/utils/create-slug.js';
 import { joinStrings } from '~/utils/utils.js';
@@ -60,8 +60,8 @@ export class RoleRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
   /** Insert single role entity document. Will initialize repository document */
-  async insertOne(input: ICreateRoleEntity): Promise<RepositoryType> {
-    const parsed = CreateRoleSchema.parse(input) as ICreateRoleEntity;
+  async insertOne(input: ICreateRoleEntityPayload): Promise<RepositoryType> {
+    const parsed = CreateRoleSchema.parse(input) as ICreateRoleEntityPayload;
 
     // === Validate input
     const id = createId();

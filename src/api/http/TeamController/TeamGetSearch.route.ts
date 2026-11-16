@@ -1,9 +1,9 @@
 import z from 'zod';
 
 import { TeamSearchResultSchema } from '~/repositories/domain/team.schema.js';
-import DTS from '~/services/DataTransferService.js';
+import DTS from '~/services/dts.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import { TeamSearchService } from '~/services/Search.service.js';
+import { TeamSearchService } from '~/services/search.service.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 

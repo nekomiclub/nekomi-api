@@ -1,6 +1,5 @@
 import { isTesting } from '~/conf.js';
-import { ADMIN_SLUG_ENUM, AdminEntityTeamMapData, AdminEntityTeamsMap } from '~/repositories/domain/admin.schema.js';
-import DTS from '~/services/DataTransferService.js';
+import { ADMIN_SLUG_ENUM, AdminTeamMapData, AdminTeamsMap } from '~/repositories/domain/admin.schema.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
 import createId, { createNanoId } from '~/utils/create-id.js';
@@ -28,7 +27,7 @@ export default class AdminTeamMapRepositoryClass extends AdminRepository {
 
     const id = isTesting ? `~testing-${createNanoId()}` : createId();
 
-    const payload: AdminEntityTeamsMap = {
+    const payload: AdminTeamsMap = {
       id,
       slug,
       created_at: getUTC().ISO,
@@ -42,12 +41,12 @@ export default class AdminTeamMapRepositoryClass extends AdminRepository {
     Logger.info(`[${this.RepositoryName}]: New document has been created! [id: ${id}]`);
     this._doc = document;
 
-    return DTS.parse(payload);
+    return payload;
   }
 
 
 
-  setTeams(data: AdminEntityTeamMapData[]) {
+  setTeams(data: AdminTeamMapData[]) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     this._set('data', data);

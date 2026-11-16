@@ -1,11 +1,9 @@
 import z from 'zod';
 
-import conf from '~/conf.js';
-import { AnimeDescribedGenres, AnimeDescribedRatings, AnimeNamedSeasons, AnimeNamedStatuses, AnimeNamedTypes } from '~/data/AnimePrimitives.js';
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
 import { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
 import { AnimeMinified, AnimeMinifiedSchema, AnimePosterNodeSchema, AnimePublicSchema, AnimeScreenshotNodePublic, AnimeScreenshotNodePublicSchema } from '~/repositories/domain/anime.schema.js';
-import DTS from '~/services/DataTransferService.js';
+import DTS from '~/services/dts.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAPIValid } from '~/utils/auth-utils.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
@@ -90,15 +88,7 @@ const endpoint = HandleRequest(async (req, res) => {
   let anime_episodes: z.infer<typeof AnimeDataSchema.shape.anime_episodes> | undefined;
 
   // Append general anime document
-  const animeRefined = AnimePublicSchema.parse({
-    ...repo.document,
-    poster: repo.document.posters.find(el => el.is_hero)?.medium ?? repo.document.posters[0]?.medium ?? conf.variables.default_anime_poster_url,
-    genres: repo.document.genres.map(el => AnimeDescribedGenres[el]),
-    rating: repo.document.rating && AnimeDescribedRatings[repo.document.rating],
-    status: repo.document.status && AnimeNamedStatuses[repo.document.status],
-    season: repo.document.season && AnimeNamedSeasons[repo.document.season],
-    type: repo.document.type && AnimeNamedTypes[repo.document.type],
-  } satisfies z.infer<typeof AnimePublicSchema>);
+  const animeRefined = DTS.toAnimePublic(repo.document);
 
   // Drop markdown
   if (drop_synopsis_markdown ?? true) {

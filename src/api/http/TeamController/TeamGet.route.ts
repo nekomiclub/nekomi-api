@@ -1,10 +1,10 @@
 import z from 'zod';
 
 import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
-import { TeamEntityMemberExtended, TeamEntityPublic, TeamMemberExtendedSchema, TeamPublicSchema, TeamSchema } from '~/repositories/domain/team.schema.js';
+import { TeamMemberExtended, TeamMemberExtendedSchema, TeamPublic, TeamPublicSchema, TeamSchema } from '~/repositories/domain/team.schema.js';
 import { TeamRepositoryClass } from '~/repositories/team.repository.js';
 import UserRepository from '~/repositories/user.repository.js';
-import DTS from '~/services/DataTransferService.js';
+import DTS from '~/services/dts.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAPIValid } from '~/utils/auth-utils.js';
 import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
@@ -65,8 +65,8 @@ const endpoint = HandleRequest(async (req, res) => {
 
   const checkAPIKey = async (...args: ArgumentTypes<typeof isRequesterAPIValid>) => { return isAPIKeyValid = await isRequesterAPIValid(...args); };
 
-  let team: TeamEntityPublic | undefined = undefined;
-  let team_members: TeamEntityMemberExtended[] | undefined = undefined;
+  let team: TeamPublic | undefined = undefined;
+  let team_members: TeamMemberExtended[] | undefined = undefined;
 
   const refinedTeam = TeamSchema.parse(repo.document);
 

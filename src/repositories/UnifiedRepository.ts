@@ -1,7 +1,6 @@
 import { HydratedDocument, Model, SortOrder } from 'mongoose';
 
 import { NestedKey, RepositoryGetQueryType, RepositoryQueriesType, ValueFromPath } from '~/interfaces/types.js';
-import DTS from '~/services/DataTransferService.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
 import { excludeValuesFromArray } from '~/utils/utils.js';
@@ -170,7 +169,7 @@ export default class UnifiedRepositoryClass<RepositoryType> extends UnifiedModel
     const result = await this.model.findOne(this.query2find(query));
     if (!result) throw new NekoError('sys:not_found', `Document with query ${JSON.stringify(query)} is not found`);
 
-    return DTS.parse(result);
+    return result;
   }
 
 
@@ -182,7 +181,7 @@ export default class UnifiedRepositoryClass<RepositoryType> extends UnifiedModel
   async getMany(query?: RepositoryGetQueryType<RepositoryType>): Promise<RepositoryType[]> {
     const results = await this.model.find(this.query2find(query));
 
-    return results.map(el => DTS.parse(el));
+    return results;
   }
 
 
@@ -191,7 +190,7 @@ export default class UnifiedRepositoryClass<RepositoryType> extends UnifiedModel
   async getSortedMany(query: RepositoryGetQueryType<RepositoryType> | undefined, { limit, sort }: IGetTopOfManyProps<RepositoryType>): Promise<RepositoryType[]> {
     const results = await this.model.find(this.query2find(query)).sort(sort).limit(limit);
 
-    return results.map(el => DTS.parse(el));
+    return results;
   }
 
 

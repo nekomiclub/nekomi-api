@@ -9,7 +9,6 @@ import UserEntity from '~/repositories/domain/user.schema.js';
 import TeamRepository, { TeamRepositoryEvents } from '~/repositories/team.repository.js';
 import UnifiedRepositoryClass from '~/repositories/unified.repository.js';
 import UserRepository, { UserRepositoryEvents } from '~/repositories/user.repository.js';
-import DTS from '~/services/DataTransferService.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
 import env from '~/utils/env.js';
@@ -99,7 +98,7 @@ class SearchService<T extends object> {
 
 
   /** Fuzzy-search documents */
-  async search(query: string, limit = 15): Promise<T[]> {
+  async search(query: string, limit = 15): Promise<WithId<T>[]> {
     if (!this.index) throw new NekoError('sys:document_not_initialized', 'Meilisearch index is not initialized');
 
     const { hits } = await this.index.search(query, {
@@ -117,8 +116,7 @@ class SearchService<T extends object> {
 
     return hits
       .map((h) => byId.get(h.id))
-      .filter((d): d is NonNullable<typeof d> => d != null)
-      .map(DTS.parse);
+      .filter((d): d is NonNullable<typeof d> => d != null);
   }
 
 

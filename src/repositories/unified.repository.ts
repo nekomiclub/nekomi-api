@@ -1,7 +1,6 @@
 import { Collection, DeleteResult, Document, Filter, InsertManyResult, InsertOneResult, OptionalUnlessRequiredId, Sort, UpdateResult, WithId } from 'mongodb';
 import { ZodObject } from 'zod';
 
-import DTS from '~/services/DataTransferService.js';
 import { NekoError } from '~/services/ExceptionService.js';
 
 
@@ -31,22 +30,22 @@ export class UnifiedCollectionClass<RepositoryType extends object> {
 
 
 
-  get document(): RepositoryType {
+  get document(): WithId<RepositoryType> {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
-    return DTS.parse(this._doc);
+    return this._doc;
   }
 
 
 
   /** Initialize internal document to mutate it data */
-  async init(filter: Filter<RepositoryType>): Promise<RepositoryType> {
+  async init(filter: Filter<RepositoryType>): Promise<WithId<RepositoryType>> {
     const document = await this.collection.findOne(filter);
     if (!document) throw new NekoError('sys:not_found', `Cannot initialize repository`);
 
     this._doc = document;
 
-    return DTS.parse(document);
+    return document;
   }
 
 
@@ -87,14 +86,6 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
 
 
 
-  get document(): RepositoryType {
-    if (!this._doc) throw new NekoError('sys:document_not_initialized');
-
-    return DTS.parse(this._doc);
-  }
-
-
-
   /** Insert single document. Will emit internal document. */
   protected async _insertOne(input: RepositoryType): Promise<InsertOneResult<RepositoryType>> {
     const parsed = this.schema.parse(input) as OptionalUnlessRequiredId<RepositoryType>;
@@ -130,8 +121,6 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
 
     const documents = await cursor.toArray();
 
-    // const parsed = documents.map(el => DTS.parse(this.schema.parse(el))) as RepositoryType[];
-
     return documents;
   }
 
@@ -141,8 +130,6 @@ class UnifiedRepositoryClass<RepositoryType extends object> extends UnifiedColle
   public async findOne(filter: Filter<RepositoryType>): Promise<WithId<RepositoryType>> {
     const document = await this.collection.findOne(filter);
     if (!document) throw new NekoError('sys:not_found', `Requested document is not found`);
-
-    // const parsed = DTS.parse(this.schema.parse(document));
 
     return document;
   }

@@ -263,7 +263,7 @@ export const CreateAnimeSchema = z.object({
 /* --------------------- */
 
 export type AnimePosterNode = z.infer<typeof AnimePosterNodeSchema>
-export type AnimeEntityPosterNodePublic = z.infer<typeof AnimePosterNodePublicSchema>
+export type AnimePosterNodePublic = z.infer<typeof AnimePosterNodePublicSchema>
 export type AnimeScreenshotNode = z.infer<typeof AnimeScreenshotNodeSchema>
 export type AnimeScreenshotNodePublic = z.infer<typeof AnimeScreenshotNodePublicSchema>
 
@@ -278,11 +278,12 @@ export type AnimeEpisode = z.infer<typeof AnimeEpisodeSchema>
 export type AnimeSchedule = z.infer<typeof AnimeScheduleSchema>
 
 export type AnimeEntity = z.infer<typeof AnimeSchema>
+export type AnimePublic = z.infer<typeof AnimePublicSchema>
 export type AnimeMinified = z.infer<typeof AnimeMinifiedSchema>
 export type AnimeExtended = z.infer<typeof AnimeExtendedSchema>
 export type AnimeSearchResult = z.infer<typeof AnimeSearchResultSchema>
 
-export type ICreateAnimeEntity = z.infer<typeof CreateAnimeSchema>
+export type ICreateAnimeEntityPayload = z.infer<typeof CreateAnimeSchema>
 
 
 

@@ -5,7 +5,6 @@ import { SessionTokenSchema, SessionTokenType } from '~/schemas/auth.schema.js';
 import env from '~/utils/env.js';
 import { getAPIKey, getAuthorizationToken, HandleMiddleware } from '~/utils/http-utils.js';
 
-import DTS from './DataTransferService.js';
 import { NekoError } from './ExceptionService.js';
 import SessionService from './SessionService.js';
 import TokenService from './TokenService.js';
@@ -58,7 +57,7 @@ export default class MiddlewareService {
 
 
     return {
-      user: DTS.user(session.document!),
+      user: session.document,
       permissions: userPermissions,
       sessionId: payload.session_id,
     };
@@ -89,7 +88,6 @@ class MiddlewareClass {
     const token = getAuthorizationToken(req);
 
     const { user, permissions: userPermissions, sessionId } = await this.service.checkAccess(token, permissions);
-
 
 
 

@@ -44,7 +44,7 @@ const logger = winston.createLogger({
       dirname: conf.variables.volumes.logs,
       zippedArchive: true,
       maxSize: toBytes('20mb'),
-      datePattern: 'YYYY-MM-DD',
+      datePattern: 'YYYY-MM',
       createSymlink: true,
       silent: isTesting,
 

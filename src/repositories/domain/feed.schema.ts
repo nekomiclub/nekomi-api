@@ -41,6 +41,6 @@ export const CreateFeedSchema = FeedSchema.pick({
 
 export type FeedEntity = z.infer<typeof FeedSchema>
 
-export type FeedEntityHydrated = z.infer<typeof FeedHydratedSchema>
+export type FeedHydrated = z.infer<typeof FeedHydratedSchema>
 
-export type ICreateFeedEntitySchema = z.infer<typeof CreateFeedSchema>
+export type ICreateFeedEntityPayload = z.infer<typeof CreateFeedSchema>

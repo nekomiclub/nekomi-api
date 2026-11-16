@@ -5,11 +5,11 @@ import { transliterate } from 'transliteration';
 
 import conf from '~/conf.js';
 import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
-import TeamEntity, { CreateTeamSchema, ICreateTeamEntity, TeamSchema, TeamValidators } from '~/repositories/domain/team.schema.js';
+import TeamEntity, { CreateTeamSchema, ICreateTeamEntityPayload, TeamSchema, TeamValidators } from '~/repositories/domain/team.schema.js';
 import UnifiedRepositoryClass, { UnifiedCollectionClass } from '~/repositories/unified.repository.js';
 import { NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
-import Mongo from '~/services/MongoDB.service.js';
+import Mongo from '~/services/mongo-db.service.js';
 import createId from '~/utils/create-id.js';
 import createSlug from '~/utils/create-slug.js';
 import replaceUpload from '~/utils/replace-upload.js';
@@ -85,8 +85,8 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
 
   /** Insert single team entity document. Will initialize repository document */
-  async insertOne(input: ICreateTeamEntity): Promise<RepositoryType> {
-    const parsed = CreateTeamSchema.parse(input) as ICreateTeamEntity;
+  async insertOne(input: ICreateTeamEntityPayload): Promise<RepositoryType> {
+    const parsed = CreateTeamSchema.parse(input) as ICreateTeamEntityPayload;
 
     // === Validate input
     let slug = createSlug(transliterate(parsed.name));

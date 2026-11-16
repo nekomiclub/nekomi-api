@@ -3,7 +3,7 @@ import '~/services/openapi/setup.js';
 import { exit } from 'node:process';
 
 import AnimeRepository from '~/repositories/anime.repository.js';
-import { AnimeSearchService } from '~/services/Search.service.js';
+import { AnimeSearchService } from '~/services/search.service.js';
 
 
 

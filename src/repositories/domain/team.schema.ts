@@ -129,15 +129,15 @@ export const CreateTeamSchema = z.object({
 
 export type TEAM_ROLE_ENUM = z.infer<typeof TEAM_ROLE_ENUM>
 
-export type TeamEntityMember = z.infer<typeof TeamMemberSchema>
-export type TeamEntityMemberExtended = z.infer<typeof TeamMemberExtendedSchema>
+export type TeamMember = z.infer<typeof TeamMemberSchema>
+export type TeamMemberExtended = z.infer<typeof TeamMemberExtendedSchema>
 
 export type TeamEntity = z.infer<typeof TeamSchema>
-export type TeamEntityPublic = z.infer<typeof TeamPublicSchema>
-export type TeamEntityMinified = z.infer<typeof TeamMinifiedSchema>
-export type TeamEntitySearchResult = z.infer<typeof TeamSearchResultSchema>
+export type TeamPublic = z.infer<typeof TeamPublicSchema>
+export type TeamMinified = z.infer<typeof TeamMinifiedSchema>
+export type TeamSearchResult = z.infer<typeof TeamSearchResultSchema>
 
-export type ICreateTeamEntity = z.infer<typeof CreateTeamSchema>
+export type ICreateTeamEntityPayload = z.infer<typeof CreateTeamSchema>
 
 
 
