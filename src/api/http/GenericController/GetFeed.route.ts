@@ -144,6 +144,6 @@ export default EndpointMiddlewares([
 
 
 
-export const GetHomeFeedRouteSchema = {
+export const GetFeedRouteSchema = {
   ResponseSchema
 };

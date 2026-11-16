@@ -55,6 +55,8 @@ export class TeamRepositoryClass extends UnifiedRepositoryClass<RepositoryType> 
 
     await this._save();
 
+    this._doc.updated_at = getUTC().ISO;
+
     // Emit event
     if (this.args.updateSearch) TeamRepositoryEvents.emit('update_search', this._doc._id);
 

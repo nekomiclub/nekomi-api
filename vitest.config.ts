@@ -7,6 +7,9 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    env: {
+      API_KEY_SK: '~test'
+    },
     setupFiles: [
       './src/services/openapi/setup.ts'
     ],

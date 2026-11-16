@@ -4,6 +4,7 @@ import { IncomingHttpHeaders } from 'http';
 import z, { ZodType } from 'zod';
 
 import conf, { isProduction } from '~/conf.js';
+import { zISO } from '~/interfaces/types.js';
 import { HandleRequestError, NekoError } from '~/services/ExceptionService.js';
 import Logger from '~/services/LoggerService.js';
 import { MiddlewareType } from '~/services/MiddlewareService.js';
@@ -163,8 +164,8 @@ export const BaseResponseSchema = z.object({
 }).openapi('BaseResponseSchema');
 
 export const ErrorResponseSchema = CreateResponseSchema(z.object({
-  date: z.string().date(),
-  requestUrl: z.string().url().nullish(),
+  date: zISO,
+  requestUrl: z.url().nullish(),
 })).openapi('ErrorResponseSchema');
 
 

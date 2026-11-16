@@ -7,7 +7,7 @@ import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse 
 
 
 
-export const GetPingResponseSchema = CreateResponseSchema(z.object({
+const ResponseSchema = CreateResponseSchema(z.object({
   started_at: z.string().describe('ISO started at timestamp'),
   commit_hash: z.string().describe('Current build commit hash'),
   version: z.string().describe('Current build version'),
@@ -27,7 +27,7 @@ registry.registerPath({
       description: 'API is healthy!',
       content: {
         'application/json': {
-          schema: GetPingResponseSchema
+          schema: ResponseSchema
         }
       }
     }
@@ -46,9 +46,15 @@ const endpoint = HandleRequest(async (req, res) => {
       version: env('APP_VERSION') ? `v${env('APP_VERSION')}` : 'v0.0.0',
       environment: conf.started_mode.toLowerCase(),
     }
-  }, GetPingResponseSchema));
+  }, ResponseSchema));
 });
 
 
 
 export default EndpointMiddlewares([], endpoint);
+
+
+
+export const GetHealthcheckRouteSchemas = {
+  ResponseSchema
+};
