@@ -5,7 +5,7 @@ import { ensureUserAuthorization, ensureValidAPIKey } from '~/lib/auth-lib.js';
 import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import { NekoError } from '~/services/exception.service.js';
-import SessionService from '~/services/SessionService.js';
+import SessionServiceClass from '~/services/user-session.service.js';
 
 import { getAPIKey, getAuthorizationToken } from './http-utils.js';
 
@@ -32,7 +32,7 @@ export async function getSessionAuth(req: express.Request, res: express.Response
       permissions: req._nekomi.user?.permissions ?? []
     };
   } else {
-    const { user, sessionId } = await new SessionService().parse(getAuthorizationToken(req));
+    const { user, sessionId } = await new SessionServiceClass().getSession(getAuthorizationToken(req));
 
     const permissions = await RoleRepository.getPermissions(user.roles);
 

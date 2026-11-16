@@ -1,7 +1,7 @@
 import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
 import RoleRepository from '~/repositories/role.repository.js';
 import { NekoError } from '~/services/exception.service.js';
-import SessionService from '~/services/SessionService.js';
+import SessionServiceClass from '~/services/user-session.service.js';
 import env from '~/utils/env.js';
 
 
@@ -31,10 +31,10 @@ export type EUAPermissionCompareType = 'any' | 'all'
 export async function ensureUserAuthorization(token: string, requiredPermissions?: ROLE_PERMISSION_ENUM[], args?: {
   permissionCompareMode?: EUAPermissionCompareType
 }) {
-  const sessionRepo = new SessionService();
-  const session = await sessionRepo.parse(token);
+  const repo = new SessionServiceClass();
+  const session = await repo.getSession(token);
 
-  const permissions = await RoleRepository.getPermissions(sessionRepo.document.roles);
+  const permissions = await RoleRepository.getPermissions(repo.document.roles);
 
   if (requiredPermissions?.length) {
     const compare = args?.permissionCompareMode ?? 'any';

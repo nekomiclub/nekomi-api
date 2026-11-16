@@ -4,13 +4,12 @@ import z from 'zod';
 import { isDevelopment, isTesting } from '~/conf.js';
 import { USER_RESTRICTION_ENUM, UserMinifiedSchema, UserSessionSchema } from '~/repositories/domain/user.schema.js';
 import UserRepository, { UserRepositoryClass } from '~/repositories/user.repository.js';
-import { AUTH_METHOD } from '~/schemas/auth.schema.js';
 import DTS from '~/services/dts.service.js';
 import { CreateResponseSchema, NekoError } from '~/services/exception.service.js';
 import Logger from '~/services/logger.service.js';
 import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import SessionService from '~/services/SessionService.js';
+import SessionServiceClass, { AUTH_METHOD } from '~/services/user-session.service.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse, setSessionCookie } from '~/utils/http-utils.js';
 
 
@@ -114,14 +113,14 @@ const endpoint = HandleRequest(async (req, res) => {
   // Prevent banned users from authorizing
   if (user.restrictions.includes(USER_RESTRICTION_ENUM.enum.BANNED)) throw new NekoError('user:banned');
 
-  const session = new SessionService();
-  await session.init({ email });
+  const repo = new SessionServiceClass();
+  await repo.init({ email });
 
-  const { token: sessionToken, session: sessionData } = await session.open({ is_limited: !isUserNew });
+  const { token: sessionToken, session: sessionData } = await repo.create({ is_limited: !isUserNew });
 
-  await session.save();
+  await repo.save();
 
-  await setSessionCookie(sessionToken, res);
+  setSessionCookie(sessionToken, res);
 
   return res.status(200).json(SendResponse({
     ok: true,

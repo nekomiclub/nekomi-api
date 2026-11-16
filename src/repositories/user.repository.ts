@@ -32,7 +32,7 @@ export const UserRepositoryEvents = new EventEmitter<{
 
 
 export class UserCollectionClass extends UnifiedCollectionClass<RepositoryType> {
-  readonly RepositoryName = 'UserCollection';
+  protected RepositoryName = 'UserCollection';
 
   constructor() { super(_collection, _schema); }
 
@@ -50,7 +50,7 @@ export class UserCollectionClass extends UnifiedCollectionClass<RepositoryType> 
 }
 
 export class UserRepositoryClass extends UnifiedRepositoryClass<RepositoryType> {
-  readonly RepositoryName = 'UserRepository';
+  protected RepositoryName = 'UserRepository';
   private args = {
     updateSearch: false
   };

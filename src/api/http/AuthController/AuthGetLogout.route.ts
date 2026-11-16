@@ -4,7 +4,7 @@ import conf from '~/conf.js';
 import { CreateResponseSchema, NekoError } from '~/services/exception.service.js';
 import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import SessionService from '~/services/SessionService.js';
+import SessionServiceClass from '~/services/user-session.service.js';
 import { getSessionAuth } from '~/utils/auth-utils.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
@@ -65,15 +65,15 @@ const endpoint = HandleRequest(async (req, res) => {
     const { userId, sessionId } = await getSessionAuth(req, res);
     const params = RequestParamsSchema.parse(req.params);
 
-    const session = new SessionService();
-    await session.init({ id: userId });
+    const repo = new SessionServiceClass();
+    await repo.init({ id: userId });
 
     const targetSessionId = params.sessionId ?? sessionId;
 
 
 
-    await session.logout(targetSessionId, sessionId);
-    await session.save();
+    await repo.close(sessionId, targetSessionId);
+    await repo.save();
 
     if (sessionId === targetSessionId) {
       // Logout current session
