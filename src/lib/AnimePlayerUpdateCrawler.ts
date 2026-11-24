@@ -245,7 +245,7 @@ class AnimePlayerPlayerClass extends AnimeRepositoryClass {
 
       episodes.forEach(episode => {
         episode.videos.forEach(vod => {
-          let retrievedEpisode = episode.episode;
+          let retrievedEpisode = isNaN(+episode.episode) ? 1 : +episode.episode;
           if (retrievedEpisode < minSliceIndex) retrievedEpisode = minSliceIndex + 1; // Ensure that episode cannot be less than minSliceIndex
 
           const order = retrievedEpisode - minSliceIndex;
