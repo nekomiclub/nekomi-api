@@ -4,6 +4,7 @@ import { asCDNString } from '~/interfaces/BrandedIds.js';
 import AnimeEntity, { AnimeExtended, AnimeExtendedSchema, AnimeMinified, AnimeMinifiedSchema, AnimePosterNode, AnimePosterNodePublic, AnimePosterNodePublicSchema, AnimePublic, AnimePublicSchema, AnimeScreenshotNode, AnimeScreenshotNodePublic, AnimeScreenshotNodePublicSchema, AnimeSearchResult, AnimeSearchResultSchema } from '~/repositories/domain/anime.schema.js';
 import TeamEntity, { TeamMinified, TeamMinifiedSchema, TeamPublic, TeamPublicSchema, TeamSearchResult, TeamSearchResultSchema } from '~/repositories/domain/team.schema.js';
 import UserEntity, { UserMinifiedSchema, UserPublicSchema, UserSearchResultSchema } from '~/repositories/domain/user.schema.js';
+import { removeMarkdown } from '~/utils/utils.js';
 
 
 
@@ -27,6 +28,13 @@ class DTSClass {
 
 
 
+  /** Remove mongodb keys */
+  parse<T extends object>(object: T): Omit<T, '_id'> {
+    return this.excludeKeys(object, ['_id']);
+  }
+
+
+
   // ---------------------------------------------------------------------------
   // Anime DTS
   // ---------------------------------------------------------------------------
@@ -38,25 +46,33 @@ class DTSClass {
     status: input.status && AnimeNamedStatuses[input.status],
     season: input.season && AnimeNamedSeasons[input.season],
     type: input.type && AnimeNamedTypes[input.type],
+    translation_status: getAnimeTranslationStatus(input),
   });
 
   toAnimeMinified = (input: AnimeEntity): AnimeMinified => AnimeMinifiedSchema.parse({
     ...input,
     title: input.title_ua ?? input.title_en ?? input.title_ja ?? 'Аніме без назви',
     poster: asCDNString(input.posters.find(el => el.is_hero)?.small ?? input.posters[0]?.small ?? conf.variables.default_anime_poster_url),
-    genres: input.genres.map(el => AnimeDescribedGenres[el])
+    year: input.year,
+    translation_status: getAnimeTranslationStatus(input),
+    genres: input.genres.map(el => AnimeDescribedGenres[el]),
+    synopsis: removeMarkdown(input.synopsis_ua ?? input.synopsis_en ?? '') ?? undefined,
+    rating: input.rating && AnimeDescribedRatings[input.rating],
+    status: input.status && AnimeNamedStatuses[input.status],
+    season: input.season && AnimeNamedSeasons[input.season],
+    type: input.type && AnimeNamedTypes[input.type],
   });
 
   toAnimeExtended = (input: AnimeEntity): AnimeExtended => AnimeExtendedSchema.parse({
     ...this.toAnimeMinified(input),
     year: input.year,
-    short_synopsis: (input.synopsis_ua ?? input.synopsis_en)?.slice(0, 300),
+    short_synopsis: removeMarkdown((input.synopsis_ua ?? input.synopsis_en)?.slice(0, 300) ?? '') ?? undefined,
     subtitle: input.title_en ?? input.title_ja,
-    type: input.type ? AnimeNamedRecordSchema[input.type] : undefined,
-    season: input.season ? AnimeNamedRecordSchema[input.season] : undefined,
-    status: input.status ? AnimeNamedRecordSchema[input.status] : undefined,
-    rating: input.rating ? AnimeDescribedRatings[input.rating] : undefined,
     genres: input.genres.map(el => AnimeDescribedGenres[el]),
+    rating: input.rating && AnimeDescribedRatings[input.rating],
+    status: input.status && AnimeNamedStatuses[input.status],
+    season: input.season && AnimeNamedSeasons[input.season],
+    type: input.type && AnimeNamedTypes[input.type],
   });
 
   toAnimeSearchResult = (input: AnimeEntity): AnimeSearchResult => AnimeSearchResultSchema.parse({
@@ -99,3 +115,16 @@ class DTSClass {
 const DTS = new DTSClass();
 
 export default DTS;
+
+
+
+export function getAnimeTranslationStatus(input: AnimeEntity) {
+  let translation_status: string | undefined;
+
+  if (input.player.dubbed.length && input.player.subbed.length) translation_status = 'Повний';
+  else if (input.player.dubbed.length && !input.player.subbed.length) translation_status = 'Тільки озв.';
+  else if (!input.player.dubbed.length && input.player.subbed.length) translation_status = 'Тільки суб.';
+  else if (!input.player.dubbed.length && !input.player.subbed.length) translation_status = undefined;
+
+  return translation_status;
+}

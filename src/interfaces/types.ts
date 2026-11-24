@@ -3,6 +3,7 @@ import z from 'zod';
 
 
 
+
 export type RepositoryGetQueryType<M> = string | Filter<M>
 export type RepositoryQueriesType<M> = { $or: Partial<Record<keyof M, string>>[] }
 
@@ -29,6 +30,10 @@ export type ValueFromPath<T, P> =
   : P extends keyof T
   ? T[P]
   : never;
+
+
+
+export type KeysRequired<T> = { [K in keyof T]-?: T[K] | undefined };
 
 
 

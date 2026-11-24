@@ -196,6 +196,7 @@ export const AnimePublicSchema = AnimeSchema.pick({
   status: AnimeNamedRecordSchema.openapi('AnimeStatus').nullish(),
   rating: AnimeDescribedRecord.openapi('AnimeRating').nullish(),
   genres: AnimeDescribedRecord.openapi('AnimeGenre').array(),
+  translation_status: z.string().optional(),
 }).openapi('Anime');
 
 export const AnimeMinifiedSchema = AnimeSchema.pick({
@@ -204,21 +205,28 @@ export const AnimeMinifiedSchema = AnimeSchema.pick({
   episodes_total: true,
   episodes_released: true,
   score: true,
+  year: true,
 }).extend({
   title: z.string(),
+  synopsis: z.string().nullable(),
   poster: z.string(),
-  genres: AnimeDescribedRecord.array()
+  translation_status: z.string().optional(),
+  genres: AnimeDescribedRecord.array(),
+  type: AnimeNamedRecordSchema.openapi('AnimeType').nullish(),
+  season: AnimeNamedRecordSchema.openapi('AnimeSeason').nullish(),
+  status: AnimeNamedRecordSchema.openapi('AnimeStatus').nullish(),
+  rating: AnimeDescribedRecord.openapi('AnimeRating').nullish(),
 }).openapi('AnimeMinified');
 
 export const AnimeExtendedSchema = AnimeMinifiedSchema.extend({
   year: z.number().nullable(),
   short_synopsis: z.string().optional(),
   subtitle: z.string().nullish(),
-  type: AnimeNamedRecordSchema.optional(),
-  season: AnimeNamedRecordSchema.optional(),
-  status: AnimeNamedRecordSchema.optional(),
-  rating: AnimeDescribedRecord.optional(),
-  genres: AnimeDescribedRecord.array(),
+  type: AnimeNamedRecordSchema.openapi('AnimeType').optional(),
+  season: AnimeNamedRecordSchema.openapi('AnimeSeason').optional(),
+  status: AnimeNamedRecordSchema.openapi('AnimeStatus').optional(),
+  rating: AnimeDescribedRecord.openapi('AnimeRating').optional(),
+  genres: AnimeDescribedRecord.openapi('AnimeGenre').array(),
 }).openapi('AnimeExtended');
 
 export const AnimeSearchResultSchema = AnimeSchema.pick({

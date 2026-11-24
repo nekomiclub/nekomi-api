@@ -104,6 +104,29 @@ registry.register('ANIME_SEASON_ENUM', ANIME_SEASON_ENUM);
 
 
 
+/** Anime seasons by month index */
+export const AnimeSeasonsMonthList: Record<number, ANIME_SEASON_ENUM> = {
+  1: ANIME_SEASON_ENUM.enum.WINTER,
+  2: ANIME_SEASON_ENUM.enum.WINTER,
+  3: ANIME_SEASON_ENUM.enum.WINTER,
+  4: ANIME_SEASON_ENUM.enum.SPRING,
+  5: ANIME_SEASON_ENUM.enum.SPRING,
+  6: ANIME_SEASON_ENUM.enum.SPRING,
+  7: ANIME_SEASON_ENUM.enum.SUMMER,
+  8: ANIME_SEASON_ENUM.enum.SUMMER,
+  9: ANIME_SEASON_ENUM.enum.SUMMER,
+  10: ANIME_SEASON_ENUM.enum.FALL,
+  11: ANIME_SEASON_ENUM.enum.FALL,
+  12: ANIME_SEASON_ENUM.enum.FALL,
+} as const;
+
+
+
+/** Anime seasons by order */
+export const AnimeSeasonsOrderList = [ANIME_SEASON_ENUM.enum.WINTER, ANIME_SEASON_ENUM.enum.SPRING, ANIME_SEASON_ENUM.enum.SUMMER, ANIME_SEASON_ENUM.enum.FALL] as const;
+
+
+
 /** @deprecated use ANIME_TYPE_ENUM instead */
 export enum ANIME_TYPE {
   TV = 'tv',
@@ -403,6 +426,44 @@ export const AnimeNamedSeasons: Record<ANIME_SEASON, AnimeSeasonType> = {
   [ANIME_SEASON.WINTER]: {
     slug: ANIME_SEASON.WINTER,
     name: 'Зима',
+  },
+};
+
+export const AnimeNominativeNamedSeasons: Record<ANIME_SEASON_ENUM, AnimeSeasonType> = {
+  [ANIME_SEASON_ENUM.enum.FALL]: {
+    slug: ANIME_SEASON_ENUM.enum.FALL,
+    name: 'Осінній',
+  },
+  [ANIME_SEASON_ENUM.enum.SPRING]: {
+    slug: ANIME_SEASON_ENUM.enum.SPRING,
+    name: 'Весняний',
+  },
+  [ANIME_SEASON_ENUM.enum.SUMMER]: {
+    slug: ANIME_SEASON_ENUM.enum.SUMMER,
+    name: 'Літній',
+  },
+  [ANIME_SEASON_ENUM.enum.WINTER]: {
+    slug: ANIME_SEASON_ENUM.enum.WINTER,
+    name: 'Зимовий',
+  },
+};
+
+export const AnimePossessiveNamedSeasons: Record<ANIME_SEASON_ENUM, AnimeSeasonType> = {
+  [ANIME_SEASON_ENUM.enum.FALL]: {
+    slug: ANIME_SEASON_ENUM.enum.FALL,
+    name: 'Осіннього',
+  },
+  [ANIME_SEASON_ENUM.enum.SPRING]: {
+    slug: ANIME_SEASON_ENUM.enum.SPRING,
+    name: 'Весняного',
+  },
+  [ANIME_SEASON_ENUM.enum.SUMMER]: {
+    slug: ANIME_SEASON_ENUM.enum.SUMMER,
+    name: 'Літнього',
+  },
+  [ANIME_SEASON_ENUM.enum.WINTER]: {
+    slug: ANIME_SEASON_ENUM.enum.WINTER,
+    name: 'Зимового',
   },
 };
 

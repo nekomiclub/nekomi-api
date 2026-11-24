@@ -1,27 +1,29 @@
-import ms from 'ms';
 import z from 'zod';
 
-import conf, { isDevelopment } from '~/conf.js';
+import conf from '~/conf.js';
+import { ANIME_STATUS_ENUM, AnimeNominativeNamedSeasons, AnimePossessiveNamedSeasons } from '~/data/AnimePrimitives.js';
 import AnimeRepository from '~/repositories/anime.repository.js';
 import { AnimeMinifiedSchema } from '~/repositories/domain/anime.schema.js';
 import { FeedHydrated, FeedHydratedSchema } from '~/repositories/domain/feed.schema.js';
 import FeedRepository from '~/repositories/feed.repository.js';
-import CacheService from '~/services/CacheService.js';
 import DTS from '~/services/dts.service.js';
 import { CreateResponseSchema } from '~/services/exception.service.js';
-import Logger from '~/services/logger.service.js';
 import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { removeMarkdown } from '~/utils/utils.js';
+import { getAnimeSeason, getPreviousAnimeSeason, getSeasonWindow, getUTC, removeMarkdown } from '~/utils/utils.js';
 
 
 
 const HomeFeedData = z.object({
-  hero: FeedHydratedSchema.array(),
-  hot: AnimeMinifiedSchema.array(),
-  highest_rate: AnimeMinifiedSchema.array(),
-  updated_recently: AnimeMinifiedSchema.array(),
+  headliners: FeedHydratedSchema.array(),
+  current_season: AnimeMinifiedSchema.array(),
+  announcements: AnimeMinifiedSchema.array(),
+  titles_of_the_year: AnimeMinifiedSchema.array(),
+  previous_season_top: AnimeMinifiedSchema.array(),
+
+  current_season_title: z.string(),
+  previous_season_title: z.string()
 });
 
 const ResponseSchema = CreateResponseSchema(HomeFeedData);
@@ -48,35 +50,33 @@ registry.registerPath({
 
 
 
-const FeedCache = new CacheService<z.infer<typeof HomeFeedData>>('HomeFeed', { ttl: ms('1day') });
-const feedCacheId = `~feed`;
-
-
-
 /**
- * Get home feed
- * 
- * @test X-HomeFeedCacheUsed will be appended as header to display whether cache was used
+ * Get home feed data
  */
 const endpoint = HandleRequest(async (req, res) => {
-  const cache = FeedCache.get(feedCacheId);
-  const feed = cache ?? {
-    hero: [],
-    highest_rate: [],
-    hot: [],
-    updated_recently: []
-  } satisfies z.infer<typeof HomeFeedData>;
+  const currentSeasonSlug = getAnimeSeason();
+  const previousSeasonSlug = getPreviousAnimeSeason(-1);
+
+  const data: z.infer<typeof HomeFeedData> = {
+    headliners: [],
+    current_season: [],
+    announcements: [],
+    titles_of_the_year: [],
+    previous_season_top: [],
+    current_season_title: AnimeNominativeNamedSeasons[currentSeasonSlug].name,
+    previous_season_title: AnimePossessiveNamedSeasons[previousSeasonSlug].name
+  };
 
 
 
-  if (!cache) {
-    try {
-      /** Process hero documents */
-      const heroFeedDocuments = await FeedRepository.find({});
-      const heroAnimeDocuments = await AnimeRepository.find({ id: { $in: heroFeedDocuments.map(el => el.anime_id) } });
+  await Promise.all([
+    // Hydrate headliner
+    (async () => {
+      const headlinerDocuments = await FeedRepository.find({});
+      const headlinerAnimeDocuments = await AnimeRepository.find({ id: { $in: headlinerDocuments.map(el => el.anime_id) } });
 
-      feed.hero = heroFeedDocuments.map(hero => {
-        const anime = heroAnimeDocuments.find(anime => hero.anime_id === anime.id);
+      data.headliners = headlinerDocuments.map(hero => {
+        const anime = headlinerAnimeDocuments.find(anime => hero.anime_id === anime.id);
         if (!anime) return undefined;
 
         const synopsis = anime.synopsis_ua ?? anime.synopsis_en;
@@ -84,56 +84,70 @@ const endpoint = HandleRequest(async (req, res) => {
         return {
           id: anime.id,
           slug: anime.slug,
-          title: anime.title_ua ?? anime.title_en ?? 'Untitled',
-          synopsis: synopsis && removeMarkdown(synopsis),
+          title: anime.title_ua ?? anime.title_en ?? anime.title_ja ?? 'Untitled',
+          synopsis: synopsis ? removeMarkdown(synopsis) : undefined,
           poster: anime.posters.find(el => el.is_hero)?.original ?? anime.posters[0]?.original ?? conf.variables.default_anime_poster_url,
           cover: hero.cover_url,
           video: hero.video_url,
         } satisfies FeedHydrated;
       }).filter(el => Boolean(el)) as FeedHydrated[];
+    })(),
 
 
 
-      /**
-       * Process hot documents
-       * 
-       * @deprecated
-       */
-      feed.hot = [];
+    // Aggregate current_season
+    (async () => {
+      const currentSeasonDocuments = await AnimeRepository.find({ season: currentSeasonSlug, year: getUTC().year }, { limit: 10, sort: { score: 'desc' } });
+
+      data.current_season = currentSeasonDocuments.map(DTS.toAnimeMinified);
+    })(),
 
 
 
-      // Process rated documents
-      const highestRatedDocuments = await AnimeRepository.find({}, { sort: { score: 'descending' }, limit: 20 });
+    // Aggregate announcements
+    (async () => {
+      const announcementDocuments = await AnimeRepository.find({ status: ANIME_STATUS_ENUM.enum.ANNOUNCED }, { limit: 10, sort: { score: 'desc' } });
 
-      feed.highest_rate = highestRatedDocuments.map(el => DTS.toAnimeMinified(el));
-
-
-
-      // Process recent documents
-      const updatedRecentlyDocuments = await AnimeRepository.find({}, { sort: { episodes_synced_at: 'descending' }, limit: 20 });
-
-      feed.updated_recently = updatedRecentlyDocuments.map(el => DTS.toAnimeMinified(el));
+      data.announcements = announcementDocuments.map(DTS.toAnimeMinified);
+    })(),
 
 
 
-      FeedCache.append({
-        id: feedCacheId,
-        data: feed
-      });
-    } catch (e) {
-      Logger.error(`[HomeFeed]: An error occured while processing home feed`, e);
-    }
-  }
+    // Aggregate titles_of_the_year
+    (async () => {
+      const window = getSeasonWindow(currentSeasonSlug);
+
+      const titleOfTheYearDocuments = await AnimeRepository.find({
+        $or: [
+          { year: getUTC().year - 1, season: { $in: window.current } },
+          { year: getUTC().year - 2, season: { $in: window.previous } },
+        ]
+      }, { limit: 10, sort: { score: 'desc' } });
+
+      data.titles_of_the_year = titleOfTheYearDocuments.map(DTS.toAnimeMinified);
+    })(),
 
 
-  // Set testing header
-  if (isDevelopment) res.setHeader(`X-HomeFeedCacheUsed`, `${Boolean(cache)}`);
+
+    // Aggregate previous_season_top
+    (async () => {
+      let prevTopYear = getUTC().year;
+
+      // If current month is january, decrease year by one
+      if (getUTC().month === 0) prevTopYear = - 1;
+
+      const previousSeasonTopDocuments = await AnimeRepository.find({ season: previousSeasonSlug, year: prevTopYear }, { limit: 10, sort: { score: 'desc' } });
+
+      data.previous_season_top = previousSeasonTopDocuments.map(DTS.toAnimeMinified);
+    })()
+  ]);
+
+
 
   return res.status(200).json(SendResponse({
     ok: true,
     message: 'Home feed retrieved',
-    data: feed
+    data,
   }, ResponseSchema));
 }, { middlewares: ['checkAPIKey'] });
 
