@@ -1,5 +1,7 @@
 import express from 'express';
 
+import AnimeGetScheduleRoute from '~/api/http/AnimeController/AnimeGetSchedule.route.js';
+
 import AnimeGetRoute from './AnimeGet.route.js';
 import AnimeGetEpisodesRoute from './AnimeGetEpisodes.route.js';
 import AnimeGetForceParseRoute from './AnimeGetForceParse.route.js';
@@ -12,6 +14,7 @@ const AnimeRouter = express.Router();
 
 
 AnimeRouter.get('/search', AnimeGetSearchRoute);
+AnimeRouter.get('/schedule', AnimeGetScheduleRoute);
 AnimeRouter.get('/:qr', AnimeGetRoute);
 AnimeRouter.get('/:qr/episodes', AnimeGetEpisodesRoute);
 AnimeRouter.get('/:qr/parse', AnimeGetForceParseRoute);

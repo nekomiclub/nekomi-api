@@ -474,11 +474,11 @@ export const AnimeNamedTypes: Record<ANIME_TYPE, AnimeType> = {
   },
   [ANIME_TYPE.ONA]: {
     slug: ANIME_TYPE.ONA,
-    name: 'ОНА',
+    name: 'ONA',
   },
   [ANIME_TYPE.OVA]: {
     slug: ANIME_TYPE.OVA,
-    name: 'ОВА',
+    name: 'OVA',
   },
   [ANIME_TYPE.SPECIAL]: {
     slug: ANIME_TYPE.SPECIAL,
