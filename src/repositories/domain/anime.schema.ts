@@ -210,6 +210,7 @@ export const AnimeMinifiedSchema = AnimeSchema.pick({
   title: z.string(),
   synopsis: z.string().nullable(),
   poster: z.string(),
+  relation_type: z.string().optional(),
   translation_status: z.string().optional(),
   genres: AnimeDescribedRecord.array(),
   type: AnimeNamedRecordSchema.openapi('AnimeType').nullish(),

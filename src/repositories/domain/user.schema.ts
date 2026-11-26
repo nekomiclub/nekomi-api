@@ -118,6 +118,7 @@ export const UserMinifiedSchema = UserSchema.pick({
   username: true,
   avatar: true,
   cover: true,
+  created_at: true,
 }).openapi('UserMinified');
 
 export const UserSearchResultSchema = UserMinifiedSchema.openapi('UserSearchResult');

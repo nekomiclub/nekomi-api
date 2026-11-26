@@ -1,7 +1,7 @@
 import z from 'zod';
 
 import conf from '~/conf.js';
-import { ANIME_STATUS_ENUM, AnimeNominativeNamedSeasons, AnimePossessiveNamedSeasons } from '~/data/AnimePrimitives.js';
+import { ANIME_STATUS_ENUM, AnimeDescribedGenres, AnimeNamedTypes, AnimeNominativeNamedSeasons, AnimePossessiveNamedSeasons } from '~/data/AnimePrimitives.js';
 import AnimeRepository from '~/repositories/anime.repository.js';
 import { AnimeMinifiedSchema } from '~/repositories/domain/anime.schema.js';
 import { FeedHydrated, FeedHydratedSchema } from '~/repositories/domain/feed.schema.js';
@@ -89,6 +89,10 @@ const endpoint = HandleRequest(async (req, res) => {
           poster: anime.posters.find(el => el.is_hero)?.original ?? anime.posters[0]?.original ?? conf.variables.default_anime_poster_url,
           cover: hero.cover_url,
           video: hero.video_url,
+          logo: hero.logo_url,
+          genres: anime.genres.map(el => AnimeDescribedGenres[el].name),
+          type: anime.type ? AnimeNamedTypes[anime.type].name : undefined,
+          screenshots: anime.screenshots.map(el => el.preview)
         } satisfies FeedHydrated;
       }).filter(el => Boolean(el)) as FeedHydrated[];
     })(),
@@ -97,7 +101,11 @@ const endpoint = HandleRequest(async (req, res) => {
 
     // Aggregate current_season
     (async () => {
-      const currentSeasonDocuments = await AnimeRepository.find({ season: currentSeasonSlug, year: getUTC().year }, { limit: 10, sort: { score: 'desc' } });
+      const currentSeasonDocuments = await AnimeRepository.find({
+        season: currentSeasonSlug,
+        year: getUTC().year,
+        scored_by: { $gte: 1_000 }
+      }, { limit: 20, sort: { score: 'desc' } });
 
       data.current_season = currentSeasonDocuments.map(DTS.toAnimeMinified);
     })(),
@@ -106,7 +114,9 @@ const endpoint = HandleRequest(async (req, res) => {
 
     // Aggregate announcements
     (async () => {
-      const announcementDocuments = await AnimeRepository.find({ status: ANIME_STATUS_ENUM.enum.ANNOUNCED }, { limit: 10, sort: { score: 'desc' } });
+      const announcementDocuments = await AnimeRepository.find({
+        status: ANIME_STATUS_ENUM.enum.ANNOUNCED
+      }, { limit: 10, sort: { score: 'desc' } });
 
       data.announcements = announcementDocuments.map(DTS.toAnimeMinified);
     })(),
@@ -121,8 +131,9 @@ const endpoint = HandleRequest(async (req, res) => {
         $or: [
           { year: getUTC().year - 1, season: { $in: window.current } },
           { year: getUTC().year - 2, season: { $in: window.previous } },
-        ]
-      }, { limit: 10, sort: { score: 'desc' } });
+        ],
+        scored_by: { $gte: 10_000 }
+      }, { limit: 20, sort: { score: 'desc' } });
 
       data.titles_of_the_year = titleOfTheYearDocuments.map(DTS.toAnimeMinified);
     })(),
@@ -136,7 +147,11 @@ const endpoint = HandleRequest(async (req, res) => {
       // If current month is january, decrease year by one
       if (getUTC().month === 0) prevTopYear = - 1;
 
-      const previousSeasonTopDocuments = await AnimeRepository.find({ season: previousSeasonSlug, year: prevTopYear }, { limit: 10, sort: { score: 'desc' } });
+      const previousSeasonTopDocuments = await AnimeRepository.find({
+        season: previousSeasonSlug,
+        year: prevTopYear,
+        scored_by: { $gte: 10_000 }
+      }, { limit: 15, sort: { score: 'desc' } });
 
       data.previous_season_top = previousSeasonTopDocuments.map(DTS.toAnimeMinified);
     })()

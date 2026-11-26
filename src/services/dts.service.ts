@@ -1,5 +1,5 @@
 import conf from '~/conf.js';
-import { AnimeDescribedGenres, AnimeDescribedRatings, AnimeNamedRecordSchema, AnimeNamedSeasons, AnimeNamedStatuses, AnimeNamedTypes } from '~/data/AnimePrimitives.js';
+import { AnimeDescribedGenres, AnimeDescribedRatings, AnimeNamedSeasons, AnimeNamedStatuses, AnimeNamedTypes } from '~/data/AnimePrimitives.js';
 import { asCDNString } from '~/interfaces/BrandedIds.js';
 import AnimeEntity, { AnimeExtended, AnimeExtendedSchema, AnimeMinified, AnimeMinifiedSchema, AnimePosterNode, AnimePosterNodePublic, AnimePosterNodePublicSchema, AnimePublic, AnimePublicSchema, AnimeScreenshotNode, AnimeScreenshotNodePublic, AnimeScreenshotNodePublicSchema, AnimeSearchResult, AnimeSearchResultSchema } from '~/repositories/domain/anime.schema.js';
 import TeamEntity, { TeamMinified, TeamMinifiedSchema, TeamPublic, TeamPublicSchema, TeamSearchResult, TeamSearchResultSchema } from '~/repositories/domain/team.schema.js';
@@ -42,10 +42,10 @@ class DTSClass {
     ...input,
     poster: input.posters.find(el => el.is_hero)?.medium ?? input.posters[0]?.medium ?? conf.variables.default_anime_poster_url,
     genres: input.genres.map(el => AnimeDescribedGenres[el]),
-    rating: input.rating && AnimeDescribedRatings[input.rating],
-    status: input.status && AnimeNamedStatuses[input.status],
-    season: input.season && AnimeNamedSeasons[input.season],
-    type: input.type && AnimeNamedTypes[input.type],
+    rating: input.rating ? AnimeDescribedRatings[input.rating] : undefined,
+    status: input.status ? AnimeNamedStatuses[input.status] : undefined,
+    season: input.season ? AnimeNamedSeasons[input.season] : undefined,
+    type: input.type ? AnimeNamedTypes[input.type] : undefined,
     translation_status: getAnimeTranslationStatus(input),
   });
 
@@ -57,10 +57,15 @@ class DTSClass {
     translation_status: getAnimeTranslationStatus(input),
     genres: input.genres.map(el => AnimeDescribedGenres[el]),
     synopsis: removeMarkdown(input.synopsis_ua ?? input.synopsis_en ?? '') ?? undefined,
-    rating: input.rating && AnimeDescribedRatings[input.rating],
-    status: input.status && AnimeNamedStatuses[input.status],
-    season: input.season && AnimeNamedSeasons[input.season],
-    type: input.type && AnimeNamedTypes[input.type],
+    rating: input.rating ? AnimeDescribedRatings[input.rating] : undefined,
+    status: input.status ? AnimeNamedStatuses[input.status] : undefined,
+    season: input.season ? AnimeNamedSeasons[input.season] : undefined,
+    type: input.type ? AnimeNamedTypes[input.type] : undefined,
+  });
+
+  toAnimeRelationMinified = (input: AnimeEntity, relation_type?: string): AnimeMinified => AnimeMinifiedSchema.parse({
+    ...this.toAnimeMinified(input),
+    relation_type,
   });
 
   toAnimeExtended = (input: AnimeEntity): AnimeExtended => AnimeExtendedSchema.parse({
@@ -69,16 +74,16 @@ class DTSClass {
     short_synopsis: removeMarkdown((input.synopsis_ua ?? input.synopsis_en)?.slice(0, 300) ?? '') ?? undefined,
     subtitle: input.title_en ?? input.title_ja,
     genres: input.genres.map(el => AnimeDescribedGenres[el]),
-    rating: input.rating && AnimeDescribedRatings[input.rating],
-    status: input.status && AnimeNamedStatuses[input.status],
-    season: input.season && AnimeNamedSeasons[input.season],
-    type: input.type && AnimeNamedTypes[input.type],
+    rating: input.rating ? AnimeDescribedRatings[input.rating] : undefined,
+    status: input.status ? AnimeNamedStatuses[input.status] : undefined,
+    season: input.season ? AnimeNamedSeasons[input.season] : undefined,
+    type: input.type ? AnimeNamedTypes[input.type] : undefined,
   });
 
   toAnimeSearchResult = (input: AnimeEntity): AnimeSearchResult => AnimeSearchResultSchema.parse({
     ...input,
     poster: asCDNString(input.posters.find(el => el.is_hero)?.small ?? input.posters[0]?.small ?? conf.variables.default_anime_poster_url),
-    type: input.type ? AnimeNamedRecordSchema[input.type] : undefined,
+    type: input.type ? AnimeNamedTypes[input.type] : undefined,
   });
 
   toAnimePosterNodePublic = (input: AnimePosterNode): AnimePosterNodePublic => AnimePosterNodePublicSchema.parse(input);

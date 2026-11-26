@@ -8,6 +8,7 @@ export const FeedSchema = z.object({
   anime_id: z.string(),
   cover_url: z.url(),
   video_url: z.url(),
+  logo_url: z.url().optional(),
 });
 
 /* --------------------- */
@@ -19,10 +20,15 @@ export const FeedHydratedSchema = z.object({
   slug: z.string(),
   title: z.string(),
   synopsis: z.string().nullish(),
+  episodes_total: z.number().optional(),
+  type: z.string().optional(),
+  genres: z.string().array(),
 
   poster: z.url(),
   cover: z.url(),
   video: z.url(),
+  logo: z.url().optional(),
+  screenshots: z.url().array(),
 }).openapi('FeedHydrated');
 
 /* --------------------- */
@@ -33,6 +39,7 @@ export const CreateFeedSchema = FeedSchema.pick({
   anime_id: true,
   cover_url: true,
   video_url: true,
+  logo_url: true
 });
 
 /* --------------------- */

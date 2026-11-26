@@ -31,6 +31,7 @@ const makeInput = (overrides: Partial<ICreateFeedEntityPayload> = {}) => ({
   anime_id,
   cover_url: 'https://example.com',
   video_url: 'https://example.com',
+  logo_url: 'https://example.com',
   ...overrides,
 }) satisfies ICreateFeedEntityPayload;
 
