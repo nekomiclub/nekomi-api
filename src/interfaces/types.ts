@@ -58,5 +58,10 @@ export const zBoolean = z.preprocess((value) => {
 
 
 
-/** Zod iso with  */
+/** Zod iso date */
 export const zISO = z.union([z.iso.date(), z.iso.datetime()]);
+
+
+
+/** Zod schema for comma separated string arrays */
+export const zCommaArray = z.string().transform((s: string) => s.split(',').map((t) => t.trim()).filter(Boolean));
