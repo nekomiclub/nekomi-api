@@ -7,7 +7,7 @@
     "moduleResolution": "NodeNext",
     "types": ["node"],
     // Build
-    "rootDir": "./src",
+    "rootDir": "./",
     "outDir": "./dist",
     "allowJs": false,
     "sourceMap": true,

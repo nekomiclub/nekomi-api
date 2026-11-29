@@ -24,6 +24,10 @@ class MongoService {
     return this._database;
   }
 
+  get client() {
+    return this._client;
+  }
+
 
 
   async connect() {

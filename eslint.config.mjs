@@ -16,6 +16,7 @@ import importPlugin from 'eslint-plugin-import';
 import pathPlugin from 'eslint-plugin-path';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import unusedImports from 'eslint-plugin-unused-imports';
+import globals from 'globals';
 
 
 
@@ -46,6 +47,9 @@ export default [{
     parser: tsParser,
     ecmaVersion: 'latest',
     sourceType: 'module',
+    globals: {
+      ...globals.node,
+    },
   },
 
   rules: {

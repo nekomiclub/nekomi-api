@@ -1,6 +1,6 @@
 {
   "name": "nekomi-api",
-  "version": "0.0.0",
+  "version": "3.1.7",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,10 @@
     "test": "vitest --run --silent",
     "lint": "lint-staged",
     "measure:search-latency": "tsx ./src/__tests__/measure-search-latency.ts",
-    "debug:madge": "madge --circular --extensions ts src/"
+    "debug:madge": "madge --circular --extensions ts src/",
+    "migrate": "migrate-mongo up",
+    "migrate:revert": "migrate-mongo down",
+    "migrate:status": "migrate-mongo status"
   },
   "lint-staged": {
     "*.{ts,tsx}": "eslint --fix"
@@ -56,6 +59,7 @@
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/jsonwebtoken": "^9.0.5",
+    "@types/migrate-mongo": "^14.0.0",
     "@types/ms": "^2.1.0",
     "@types/multer": "^1.4.11",
     "@types/node": "^26.6.6",
@@ -70,9 +74,11 @@
     "eslint-plugin-path": "^2.0.3",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-unused-imports": "^4.3.0",
+    "globals": "^17.14.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
     "madge": "^8.0.0",
+    "migrate-mongo": "^14.0.7",
     "nodemon": "^2.0.20",
     "rimraf": "^5.0.10",
     "supertest": "^6.3.4",
