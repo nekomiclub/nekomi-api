@@ -1,8 +1,234 @@
 import { Db, MongoClient } from 'mongodb';
+import z from 'zod';
 
 
 
 const MIGRATION_NAME = '20261129194232-release-3-1-7';
+
+
+
+export const UserSchema = z.object({
+  id: z.string(),
+  username: z.string(),
+  email: z.email(),
+
+  avatar: z.string(),
+  cover: z.string(),
+
+  roles: z.string().array(),
+
+  libs: z.object({
+    id: z.string(),
+    type: z.enum({
+      FAVORITE: 'favorite',
+      WATCHING: 'watching',
+      WATCHED: 'watched',
+      DELAYED: 'delayed',
+      PLANS: 'plans',
+    }),
+
+    anime_ids: z.string().array(),
+
+    is_public: z.boolean(),
+    created_at: z.string(),
+  }).array(),
+
+  restrictions: z.enum({
+    BANNED: 'user:banned',
+    UPLOAD_AVATAR: 'user:upload_avatar',
+    UPLOAD_COVER: 'user:upload_cover',
+    USERNAME_CHANGE: 'user:username_change',
+  }).array(),
+
+  sessions: z.object({
+    id: z.string(),
+    is_limited: z.boolean(),
+    expires_at: z.string(),
+    created_at: z.string(),
+  }).array(),
+
+  /** @deprecated */
+  subscriptions: z.string().array(),
+
+  total_viewtime: z.number(),
+
+  view_progress: z.object({
+    anime_id: z.string(),
+    dubber_id: z.string(),
+    episode: z.number(),
+    progress: z.number(),
+    updated_at: z.string(),
+  }).array(),
+
+  /** @deprecated till rework */
+  telegram_id: z.number().nullable(),
+
+  /** @deprecated till rework */
+  dubber_team_member: z.string().nullable(),
+
+  username_changed_at: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const TeamSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  name: z.string(),
+  about: z.string().nullable(),
+
+  avatar: z.string(),
+  cover: z.string(),
+
+  socials: z.object({
+    telegram: z.url().optional(),
+    instagram: z.url().optional(),
+    youtube: z.url().optional(),
+    tiktok: z.url().optional(),
+  }),
+
+  support: z.object({
+    diaka: z.url().optional(),
+    monobank: z.url().optional(),
+    privatbank: z.url().optional(),
+    bymeacoffee: z.url().optional(),
+    patreon: z.url().optional(),
+  }),
+
+  members: z.array(z.object({
+    id: z.string(),
+    role: z.enum({
+      LEADER: 'leader',
+      EDITOR: 'editor',
+      MEMBER: 'member',
+      PENDING: 'pending',
+    }),
+    member_since: z.string(),
+  })),
+
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const AnimeSchema = z.object({
+  id: z.string(),
+  mal_id: z.number().nullable(),
+  imdb_id: z.string().nullable(),
+
+  slug: z.string(),
+  hikka_slug: z.string().nullable(),
+
+  posters: z.object({
+    small: z.string(),
+    medium: z.string(),
+    original: z.string(),
+
+    authorId: z.string().nullish(),
+    is_hero: z.boolean(),
+    pull_hash: z.string(),
+
+    _unprocessedAuthorName: z.string().nullish(),
+  }).array(),
+
+  /** @deprecated */
+  hero_poster_author: z.string().nullish(),
+
+  year: z.number().nullable(),
+
+  episodes_total: z.number().nullable(),
+  episodes_released: z.number().nullable(),
+
+  title_ja: z.string().nullable(),
+  title_en: z.string().nullable(),
+  title_ua: z.string().nullable(),
+
+  /** @todo rename to synonyms */
+  title_synonims: z.string().array(),
+
+  synopsis_en: z.string().nullable(),
+  synopsis_ua: z.string().nullable(),
+
+  score: z.number(),
+  scored_by: z.number(),
+
+  relations: z.object({
+    mal_id: z.number(),
+    type: z.string(),
+    relation: z.string(),
+  }).array(),
+
+  studios: z.object({
+    mal_id: z.number(),
+    name: z.string(),
+  }).array(),
+
+  screenshots: z.object({
+    preview: z.string(),
+    original: z.string(),
+    pull_hash: z.string(),
+  }).array(),
+
+  schedule: z.object({
+    episode: z.number(),
+    airing_at: z.string(),
+  }).array(),
+
+  player: z.object({
+    dubbed: z.object({
+      id: z.string(),
+      dubber_ids: z.string().array(),
+      dubber_name: z.string(),
+      vods: z.object({
+        episode: z.number(),
+
+        moonanime_vod: z.string().optional(),
+        ashdi_vod: z.string().optional(),
+        tortuga_vod: z.string().optional(),
+      }).array(),
+    }).array(),
+
+    subbed: z.object({
+      id: z.string(),
+      dubber_ids: z.string().array(),
+      dubber_name: z.string(),
+      vods: z.object({
+        episode: z.number(),
+
+        moonanime_vod: z.string().optional(),
+        ashdi_vod: z.string().optional(),
+        tortuga_vod: z.string().optional(),
+      }).array(),
+    }).array(),
+  }),
+
+  episodes_meta: z.object({
+    episode: z.number(),
+    title: z.string(),
+    aired: z.string().nullable(),
+    score: z.number().nullable(),
+    filler: z.boolean(),
+    recap: z.boolean(),
+  }).array(),
+
+  /** @deprecated */
+  ashdi_url: z.string().nullable(),
+
+  genres: z.object({}).array(),
+  rating: z.object({}).nullable(),
+  status: z.object({}).nullable(),
+  season: z.object({}).nullable(),
+  type: z.object({}).nullable(),
+
+  content_season: z.number().nullable(),
+
+  updated_at: z.string(),
+  created_at: z.string(),
+
+  about_synced_at: z.string().nullable(),
+  episodes_synced_at: z.string().nullable(),
+
+  is_DMCA_restricted: z.boolean().optional(),
+});
 
 
 
@@ -54,13 +280,15 @@ export const up = async (db: Db, client: MongoClient): Promise<void> => {
        * UPDATE users COLLECTION
        * =====================================
        */
+      const users = db.collection<z.infer<typeof UserSchema>>('users');
+
       await createMigrationDump(db, {
         migrationName: MIGRATION_NAME,
-        collectionName: 'users',
+        collectionName: users.collectionName,
       });
 
       // Rewrite user avatar
-      await db.collection('users').updateMany({
+      await users.updateMany({
         $or: [
           { avatar: 'https://media.nekomi.club/0849e678-43ee-4f72-ae5a-bb9ff9d86c89' },
           { avatar: { $regex: 'https://media.nekomi.club' } }
@@ -72,7 +300,7 @@ export const up = async (db: Db, client: MongoClient): Promise<void> => {
       }, { session });
 
       // Rewrite user cover
-      await db.collection('users').updateMany({
+      await users.updateMany({
         $or: [
           { cover: 'https://media.nekomi.club/efe3322f-69db-4084-b21b-5e139978292c' },
           { cover: { $regex: 'https://media.nekomi.club' } }
@@ -87,16 +315,18 @@ export const up = async (db: Db, client: MongoClient): Promise<void> => {
 
       /**
        * =====================================
-       * UPDATE animes COLLECTION
+       * UPDATE teams COLLECTION
        * =====================================
        */
+      const teams = db.collection<z.infer<typeof TeamSchema>>('teams');
+
       await createMigrationDump(db, {
         migrationName: MIGRATION_NAME,
-        collectionName: 'teams',
+        collectionName: teams.collectionName,
       });
 
       // Rewrite teams avatar
-      await db.collection('teams').updateMany({
+      await teams.updateMany({
         $or: [
           { avatar: 'https://media.nekomi.club/0849e678-43ee-4f72-ae5a-bb9ff9d86c89' },
           { avatar: { $regex: 'https://media.nekomi.club' } }
@@ -108,7 +338,7 @@ export const up = async (db: Db, client: MongoClient): Promise<void> => {
       }, { session });
 
       // Rewrite teams cover
-      await db.collection('teams').updateMany({
+      await teams.updateMany({
         $or: [
           { cover: 'https://media.nekomi.club/efe3322f-69db-4084-b21b-5e139978292c' },
           { cover: { $regex: 'https://media.nekomi.club' } }
@@ -126,17 +356,19 @@ export const up = async (db: Db, client: MongoClient): Promise<void> => {
        * UPDATE animes COLLECTION
        * =====================================
        */
+      const animes = db.collection<z.infer<typeof AnimeSchema>>('animes');
+
       await createMigrationDump(db, {
         migrationName: MIGRATION_NAME,
-        collectionName: 'animes',
+        collectionName: animes.collectionName,
       });
 
-      const documents = await db.collection('animes').find({
+      const documents = await animes.find({
         $or: [
           { 'player.dubbed.vods.episode': NaN },
           { 'player.subbed.vods.episode': NaN },
         ]
-      }).toArray();
+      }, { session }).toArray();
 
       for (const i in documents) {
         const document = documents[i];
@@ -144,7 +376,7 @@ export const up = async (db: Db, client: MongoClient): Promise<void> => {
         document.player.dubbed = fixAnimePlayer(document.player.dubbed);
         document.player.subbed = fixAnimePlayer(document.player.subbed);
 
-        await db.collection('animes').replaceOne({ _id: document._id }, document);
+        await animes.replaceOne({ _id: document._id }, document, { session });
       }
     });
   } finally {
