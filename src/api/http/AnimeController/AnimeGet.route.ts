@@ -12,7 +12,7 @@ import { CreateResponseSchema } from '~/services/exception.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAPIValid } from '~/utils/auth-utils.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { removeMarkdown } from '~/utils/utils.js';
+import { stripMarkdown } from '~/utils/utils.js';
 
 import { AnimeGetEpisodes, AnimeGetEpisodesSchema } from './_utils.js';
 
@@ -109,8 +109,8 @@ const endpoint = HandleRequest(async (req, res) => {
 
   // Drop markdown
   if (drop_synopsis_markdown ?? true) {
-    if (animeRefined.synopsis_ua) animeRefined.synopsis_ua = removeMarkdown(animeRefined.synopsis_ua);
-    if (animeRefined.synopsis_en) animeRefined.synopsis_en = removeMarkdown(animeRefined.synopsis_en);
+    if (animeRefined.synopsis_ua) animeRefined.synopsis_ua = stripMarkdown(animeRefined.synopsis_ua);
+    if (animeRefined.synopsis_en) animeRefined.synopsis_en = stripMarkdown(animeRefined.synopsis_en);
   }
 
   anime = animeRefined;

@@ -4,7 +4,7 @@ import { asCDNString } from '~/interfaces/BrandedIds.js';
 import AnimeEntity, { AnimeExtended, AnimeExtendedSchema, AnimeMinified, AnimeMinifiedSchema, AnimePosterNode, AnimePosterNodePublic, AnimePosterNodePublicSchema, AnimePublic, AnimePublicSchema, AnimeScreenshotNode, AnimeScreenshotNodePublic, AnimeScreenshotNodePublicSchema, AnimeSearchResult, AnimeSearchResultSchema } from '~/repositories/domain/anime.schema.js';
 import TeamEntity, { TeamMinified, TeamMinifiedSchema, TeamPublic, TeamPublicSchema, TeamSearchResult, TeamSearchResultSchema } from '~/repositories/domain/team.schema.js';
 import UserEntity, { UserMinifiedSchema, UserPublicSchema, UserSearchResultSchema } from '~/repositories/domain/user.schema.js';
-import { removeMarkdown } from '~/utils/utils.js';
+import { stripMarkdown } from '~/utils/utils.js';
 
 
 
@@ -56,7 +56,7 @@ class DTSClass {
     year: input.year,
     translation_status: getAnimeTranslationStatus(input),
     genres: input.genres.map(el => AnimeDescribedGenres[el]),
-    synopsis: removeMarkdown(input.synopsis_ua ?? input.synopsis_en ?? '') ?? undefined,
+    synopsis: stripMarkdown(input.synopsis_ua ?? input.synopsis_en ?? '') ?? undefined,
     rating: input.rating ? AnimeDescribedRatings[input.rating] : undefined,
     status: input.status ? AnimeNamedStatuses[input.status] : undefined,
     season: input.season ? AnimeNamedSeasons[input.season] : undefined,
@@ -71,7 +71,7 @@ class DTSClass {
   toAnimeExtended = (input: AnimeEntity): AnimeExtended => AnimeExtendedSchema.parse({
     ...this.toAnimeMinified(input),
     year: input.year,
-    short_synopsis: removeMarkdown((input.synopsis_ua ?? input.synopsis_en)?.slice(0, 300) ?? '') ?? undefined,
+    short_synopsis: stripMarkdown((input.synopsis_ua ?? input.synopsis_en)?.slice(0, 300) ?? '') ?? undefined,
     subtitle: input.title_en ?? input.title_ja,
     genres: input.genres.map(el => AnimeDescribedGenres[el]),
     rating: input.rating ? AnimeDescribedRatings[input.rating] : undefined,

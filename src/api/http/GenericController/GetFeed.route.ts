@@ -11,7 +11,7 @@ import { CreateResponseSchema } from '~/services/exception.service.js';
 import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { getAnimeSeason, getPreviousAnimeSeason, getSeasonWindow, getUTC, removeMarkdown } from '~/utils/utils.js';
+import { getAnimeSeason, getPreviousAnimeSeason, getSeasonWindow, getUTC, stripMarkdown } from '~/utils/utils.js';
 
 
 
@@ -85,7 +85,7 @@ const endpoint = HandleRequest(async (req, res) => {
           id: anime.id,
           slug: anime.slug,
           title: anime.title_ua ?? anime.title_en ?? anime.title_ja ?? 'Untitled',
-          synopsis: synopsis ? removeMarkdown(synopsis) : undefined,
+          synopsis: synopsis ? stripMarkdown(synopsis) : undefined,
           poster: anime.posters.find(el => el.is_hero)?.original ?? anime.posters[0]?.original ?? conf.variables.default_anime_poster_url,
           cover: hero.cover_url,
           video: hero.video_url,

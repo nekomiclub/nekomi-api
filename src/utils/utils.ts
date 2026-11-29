@@ -93,7 +93,7 @@ export function buffer2hash(data: Buffer) {
 
 
 
-export function removeMarkdown(text: string): string {
+export function stripMarkdown(text: string): string {
   return text
     // Remove code blocks
     .replace(/```[\s\S]*?```/g, '')
