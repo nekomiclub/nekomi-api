@@ -10,7 +10,7 @@ import DTS from '~/services/dts.service.js';
 import { CreateResponseSchema } from '~/services/exception.service.js';
 import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, RequestHeaders, SendResponse } from '~/utils/http-utils.js';
 import { getAnimeSeason, getPreviousAnimeSeason, getSeasonWindow, getUTC, stripMarkdown } from '~/utils/utils.js';
 
 
@@ -35,7 +35,9 @@ registry.registerPath({
   path: '/feed',
   summary: 'Get feed',
   tags: ['Generic Router'],
-  request: {},
+  request: {
+    headers: RequestHeaders(['api_key'])
+  },
   responses: {
     200: {
       description: 'Feed retrieved',

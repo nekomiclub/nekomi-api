@@ -3,7 +3,7 @@ import z from 'zod';
 import { TeamRepositoryClass } from '~/repositories/team.repository.js';
 import { CreateResponseSchema } from '~/services/exception.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, RequestHeaders, SendResponse } from '~/utils/http-utils.js';
 
 import HandleTeamControllerACUpload, { TeamControllerACUploadMiddlewares } from './_utils.js';
 
@@ -25,7 +25,8 @@ registry.registerPath({
   summary: 'Update team with id avatar. FormData with file=File must be sent',
   tags: ['Team Router'],
   request: {
-    params: RequestParamsSchema
+    params: RequestParamsSchema,
+    headers: RequestHeaders(['api_key', 'auth'])
   },
   responses: {
     200: {

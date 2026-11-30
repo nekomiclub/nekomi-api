@@ -45,8 +45,8 @@ class MiddlewareClass {
   TraceRequest = () => HandleMiddleware(async (req, res) => {
     const ip = getRequestIP(req.headers);
 
-    // Supress health check logging
-    if (req.url.match('/healthcheck')) return;
+    // Supress healthcheck & docs logging
+    if (req.url.match('/healthcheck') || req.url.includes('/docs')) return;
 
     req._nekomi = {
       middlewaresPassed: []

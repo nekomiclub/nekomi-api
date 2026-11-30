@@ -5,7 +5,6 @@ import AnimeRepository from '~/repositories/anime.repository.js';
 import { AnimeMinifiedSchema } from '~/repositories/domain/anime.schema.js';
 import DTS from '~/services/dts.service.js';
 import { CreateResponseSchema } from '~/services/exception.service.js';
-import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
@@ -82,9 +81,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
 
-export default EndpointMiddlewares([
-  Middleware.CheckAPIKey(),
-], endpoint);
+export default EndpointMiddlewares([], endpoint);
 
 
 

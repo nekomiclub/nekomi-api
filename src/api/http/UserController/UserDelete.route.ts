@@ -19,7 +19,7 @@ registry.registerPath({
   summary: 'Delete user by id',
   tags: ['User Router'],
   request: {
-    params: RequestParamsSchema.required()
+    params: RequestParamsSchema.required(),
   },
   responses: {
     501: {

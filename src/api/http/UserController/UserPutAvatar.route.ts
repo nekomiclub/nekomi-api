@@ -3,7 +3,7 @@ import z from 'zod';
 import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { CreateResponseSchema } from '~/services/exception.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, RequestHeaders, SendResponse } from '~/utils/http-utils.js';
 
 import HandleUserControllerACUpload, { UserControllerACUploadMiddlewares } from './_utils.js';
 
@@ -25,7 +25,8 @@ registry.registerPath({
   summary: 'Update user with id avatar. FormData with file=File must be sent',
   tags: ['User Router'],
   request: {
-    params: RequestParamsSchema.required()
+    params: RequestParamsSchema.required(),
+    headers: RequestHeaders(['api_key', 'auth'])
   },
   responses: {
     200: {

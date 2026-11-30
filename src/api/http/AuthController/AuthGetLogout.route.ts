@@ -6,7 +6,7 @@ import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import SessionServiceClass from '~/services/user-session.service.js';
 import { getSessionAuth } from '~/utils/auth-utils.js';
-import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, RequestHeaders, SendResponse } from '~/utils/http-utils.js';
 
 
 
@@ -41,7 +41,8 @@ registry.registerPath({
   summary: 'Logout session with id',
   tags: ['Auth Router'],
   request: {
-    params: RequestParamsSchema.required()
+    params: RequestParamsSchema.required(),
+    headers: RequestHeaders(['api_key'])
   },
   responses: {
     200: {
