@@ -48,7 +48,8 @@
     "uuid": "^13.0.0",
     "winston": "^3.18.3",
     "winston-daily-rotate-file": "^5.0.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "migrate-mongo": "^14.0.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
@@ -78,7 +79,6 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
     "madge": "^8.0.0",
-    "migrate-mongo": "^14.0.7",
     "nodemon": "^2.0.20",
     "rimraf": "^5.0.10",
     "supertest": "^6.3.4",
