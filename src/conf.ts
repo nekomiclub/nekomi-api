@@ -15,7 +15,7 @@ import { getUTC } from './utils/utils.js';
 
 export const isTesting = Boolean(env('VITEST'));
 export const isProduction = env('ENV') === 'deploy';
-export const isDevelopment = !isProduction || !isTesting || env('ENV') === 'local';
+export const isDevelopment = !isProduction && !isTesting && env('ENV') === 'local';
 
 
 

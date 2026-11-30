@@ -12,7 +12,6 @@ import UserRepository, { UserRepositoryEvents } from '~/repositories/user.reposi
 import { NekoError } from '~/services/exception.service.js';
 import Logger from '~/services/logger.service.js';
 import env from '~/utils/env.js';
-import { joinStrings } from '~/utils/utils.js';
 
 
 
@@ -43,7 +42,7 @@ class SearchService<T extends object> {
       apiKey: env('MEILISEARCH_API_KEY')!,
     });
 
-    this.index = this.client.index(joinStrings(isProduction && 'prod', isDevelopment && 'dev', this.args.indexName).replace(/\s/, '_'));
+    this.index = this.client.index(`${isProduction ? 'prod' : 'dev'}_${this.args.indexName}`);
 
     await this.index.updateSettings({
       searchableAttributes: keys,
