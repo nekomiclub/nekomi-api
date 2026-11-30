@@ -1,6 +1,6 @@
-import z from 'zod';
 import { Filter } from 'mongodb';
-import { JwtPayload } from 'jsonwebtoken';
+import z from 'zod';
+
 
 
 
@@ -32,15 +32,8 @@ export type ValueFromPath<T, P> =
   : never;
 
 
-/**
- * JWT payload object
- */
-export interface IJWTokenPayload<T = object> {
-  payload: JwtPayload & T;
 
-  /** Will be null if verify method is not specified */
-  verified: boolean | null;
-}
+export type KeysRequired<T> = { [K in keyof T]-?: T[K] | undefined };
 
 
 
@@ -62,3 +55,13 @@ export const zBoolean = z.preprocess((value) => {
   if (value === 'false') return false;
   return value;
 }, z.boolean());
+
+
+
+/** Zod iso date */
+export const zISO = z.union([z.iso.date(), z.iso.datetime()]);
+
+
+
+/** Zod schema for comma separated string arrays */
+export const zCommaArray = z.string().transform((s: string) => s.split(',').map((t) => t.trim()).filter(Boolean));

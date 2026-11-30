@@ -1,8 +1,10 @@
 import z from 'zod';
-import { registry } from '~/service/openapi/registry.js';
+
+import { registry } from '~/services/openapi/registry.js';
 
 
 
+/** @deprecated use ANIME_GENRE_ENUM instead */
 export enum ANIME_GENRE {
   ACTION = 'action',
   ADVENTURE = 'adventure',
@@ -49,10 +51,14 @@ export enum ANIME_GENRE {
   YURI = 'yuri'
 }
 
-registry.register('ANIME_GENRE_ENUM', z.nativeEnum(ANIME_GENRE));
+export const ANIME_GENRE_ENUM = z.enum(ANIME_GENRE);
+export type ANIME_GENRE_ENUM = z.infer<typeof ANIME_GENRE_ENUM>
+
+registry.register('ANIME_GENRE_ENUM', ANIME_GENRE_ENUM);
 
 
 
+/** @deprecated use ANIME_RATING_ENUM instead */
 export enum ANIME_RATING {
   G = 'g',
   PG = 'pg',
@@ -62,20 +68,28 @@ export enum ANIME_RATING {
   RX = 'rx'
 }
 
-registry.register('ANIME_RATING_ENUM', z.nativeEnum(ANIME_RATING));
+export const ANIME_RATING_ENUM = z.enum(ANIME_RATING);
+export type ANIME_RATING_ENUM = z.infer<typeof ANIME_RATING_ENUM>
+
+registry.register('ANIME_RATING_ENUM', ANIME_RATING_ENUM);
 
 
 
+/** @deprecated use ANIME_STATUS_ENUM instead */
 export enum ANIME_STATUS {
   FINISHED = 'finished',
   ONGOING = 'ongoing',
   ANNOUNCED = 'announced'
 }
 
-registry.register('ANIME_STATUS_ENUM', z.nativeEnum(ANIME_STATUS));
+export const ANIME_STATUS_ENUM = z.enum(ANIME_STATUS);
+export type ANIME_STATUS_ENUM = z.infer<typeof ANIME_STATUS_ENUM>
+
+registry.register('ANIME_STATUS_ENUM', ANIME_STATUS_ENUM);
 
 
 
+/** @deprecated use ANIME_SEASON_ENUM instead */
 export enum ANIME_SEASON {
   SUMMER = 'summer',
   FALL = 'fall',
@@ -83,10 +97,37 @@ export enum ANIME_SEASON {
   SPRING = 'spring'
 }
 
-registry.register('ANIME_SEASON_ENUM', z.nativeEnum(ANIME_SEASON));
+export const ANIME_SEASON_ENUM = z.enum(ANIME_SEASON);
+export type ANIME_SEASON_ENUM = z.infer<typeof ANIME_SEASON_ENUM>
+
+registry.register('ANIME_SEASON_ENUM', ANIME_SEASON_ENUM);
 
 
 
+/** Anime seasons by month index */
+export const AnimeSeasonsMonthList: Record<number, ANIME_SEASON_ENUM> = {
+  1: ANIME_SEASON_ENUM.enum.WINTER,
+  2: ANIME_SEASON_ENUM.enum.WINTER,
+  3: ANIME_SEASON_ENUM.enum.WINTER,
+  4: ANIME_SEASON_ENUM.enum.SPRING,
+  5: ANIME_SEASON_ENUM.enum.SPRING,
+  6: ANIME_SEASON_ENUM.enum.SPRING,
+  7: ANIME_SEASON_ENUM.enum.SUMMER,
+  8: ANIME_SEASON_ENUM.enum.SUMMER,
+  9: ANIME_SEASON_ENUM.enum.SUMMER,
+  10: ANIME_SEASON_ENUM.enum.FALL,
+  11: ANIME_SEASON_ENUM.enum.FALL,
+  12: ANIME_SEASON_ENUM.enum.FALL,
+} as const;
+
+
+
+/** Anime seasons by order */
+export const AnimeSeasonsOrderList = [ANIME_SEASON_ENUM.enum.WINTER, ANIME_SEASON_ENUM.enum.SPRING, ANIME_SEASON_ENUM.enum.SUMMER, ANIME_SEASON_ENUM.enum.FALL] as const;
+
+
+
+/** @deprecated use ANIME_TYPE_ENUM instead */
 export enum ANIME_TYPE {
   TV = 'tv',
   OVA = 'ova',
@@ -96,7 +137,10 @@ export enum ANIME_TYPE {
   UNKNOWN = 'unknown'
 }
 
-registry.register('ANIME_TYPE_ENUM', z.nativeEnum(ANIME_TYPE));
+export const ANIME_TYPE_ENUM = z.enum(ANIME_TYPE);
+export type ANIME_TYPE_ENUM = z.infer<typeof ANIME_TYPE_ENUM>
+
+registry.register('ANIME_TYPE_ENUM', ANIME_TYPE_ENUM);
 
 
 
@@ -385,6 +429,44 @@ export const AnimeNamedSeasons: Record<ANIME_SEASON, AnimeSeasonType> = {
   },
 };
 
+export const AnimeNominativeNamedSeasons: Record<ANIME_SEASON_ENUM, AnimeSeasonType> = {
+  [ANIME_SEASON_ENUM.enum.FALL]: {
+    slug: ANIME_SEASON_ENUM.enum.FALL,
+    name: 'Осінній',
+  },
+  [ANIME_SEASON_ENUM.enum.SPRING]: {
+    slug: ANIME_SEASON_ENUM.enum.SPRING,
+    name: 'Весняний',
+  },
+  [ANIME_SEASON_ENUM.enum.SUMMER]: {
+    slug: ANIME_SEASON_ENUM.enum.SUMMER,
+    name: 'Літній',
+  },
+  [ANIME_SEASON_ENUM.enum.WINTER]: {
+    slug: ANIME_SEASON_ENUM.enum.WINTER,
+    name: 'Зимовий',
+  },
+};
+
+export const AnimePossessiveNamedSeasons: Record<ANIME_SEASON_ENUM, AnimeSeasonType> = {
+  [ANIME_SEASON_ENUM.enum.FALL]: {
+    slug: ANIME_SEASON_ENUM.enum.FALL,
+    name: 'Осіннього',
+  },
+  [ANIME_SEASON_ENUM.enum.SPRING]: {
+    slug: ANIME_SEASON_ENUM.enum.SPRING,
+    name: 'Весняного',
+  },
+  [ANIME_SEASON_ENUM.enum.SUMMER]: {
+    slug: ANIME_SEASON_ENUM.enum.SUMMER,
+    name: 'Літнього',
+  },
+  [ANIME_SEASON_ENUM.enum.WINTER]: {
+    slug: ANIME_SEASON_ENUM.enum.WINTER,
+    name: 'Зимового',
+  },
+};
+
 export const AnimeNamedTypes: Record<ANIME_TYPE, AnimeType> = {
   [ANIME_TYPE.MOVIE]: {
     slug: ANIME_TYPE.MOVIE,
@@ -392,11 +474,11 @@ export const AnimeNamedTypes: Record<ANIME_TYPE, AnimeType> = {
   },
   [ANIME_TYPE.ONA]: {
     slug: ANIME_TYPE.ONA,
-    name: 'ОНА',
+    name: 'ONA',
   },
   [ANIME_TYPE.OVA]: {
     slug: ANIME_TYPE.OVA,
-    name: 'ОВА',
+    name: 'OVA',
   },
   [ANIME_TYPE.SPECIAL]: {
     slug: ANIME_TYPE.SPECIAL,

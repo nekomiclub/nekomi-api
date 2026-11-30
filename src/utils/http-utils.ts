@@ -1,11 +1,11 @@
-import Logger from '~/service/LoggerService.js';
 import axios from 'axios';
-import conf, { ProductionMode } from '~/conf.js';
 import express from 'express';
-import z, { ZodType } from 'zod';
-import { HandleRequestError, NekoError } from '~/service/ExceptionService.js';
 import { IncomingHttpHeaders } from 'http';
-import { MiddlewareType } from '~/service/MiddlewareService.js';
+import z, { ZodType } from 'zod';
+
+import conf, { isProduction } from '~/conf.js';
+import { HandleRequestError, NekoError } from '~/services/exception.service.js';
+import { MiddlewareType } from '~/services/middleware.service.js';
 
 
 
@@ -63,27 +63,6 @@ export function getRequestIP(headers: IncomingHttpHeaders): string {
 
 
 
-/**
- * Trace HTTP requests middleware
- * Define internal data
- */
-export function traceRequest() {
-  return HandleMiddleware(async (req) => {
-    const ip = getRequestIP(req.headers);
-
-    // Supress health check logging
-    if (req.url.match('/healthcheck')) return;
-
-    req._nekomi = {
-      middlewaresPassed: []
-    };
-
-    Logger.http(`[Request/${ip}]: ${req.method} ${req.url}`);
-  });
-}
-
-
-
 /** 
  * Get authorization token
  * If user passed throught Middleware.CheckAccess() middleware, will retrieve fresh session token
@@ -91,7 +70,7 @@ export function traceRequest() {
  * @throws auth:token_miss if session cookie is missing
  */
 export function getAuthorizationToken(req: express.Request): string {
-  const token = req._nekomi.sessionToken ?? req.headers['authorization']?.replace('Bearer ', '') ?? req.cookies[conf.vars.SESSION_COOKIE_NAME] as string | undefined;
+  const token = req._nekomi.sessionToken ?? req.headers['authorization']?.replace('Bearer ', '') ?? req.cookies[conf.variables.SESSION_COOKIE_NAME] as string | undefined;
   if (!token) throw new NekoError('auth:token_miss');
 
   return token;
@@ -117,11 +96,11 @@ export function getAPIKey(req: express.Request): string {
  * Set session cookie in response
  */
 export function setSessionCookie(token: string, res: express.Response) {
-  return res.cookie(conf.vars.SESSION_COOKIE_NAME, token, {
+  return res.cookie(conf.variables.SESSION_COOKIE_NAME, token, {
     httpOnly: true,
-    maxAge: conf.vars.SESSION_COOKIE_MAX_AGE_MS,
-    secure: ProductionMode,
-    domain: ProductionMode ? conf.vars.SESSION_COOKIE_DOMAIN : undefined,
+    maxAge: conf.variables.SESSION_COOKIE_MAX_AGE_MS,
+    secure: isProduction,
+    domain: isProduction ? conf.variables.SESSION_COOKIE_DOMAIN : undefined,
     sameSite: 'lax',
   });
 }
@@ -133,30 +112,6 @@ export const $http = axios.create({
   timeout: 10000
 });
 
-
-
-/** Base HTTP response schema */
-export const BaseResponseSchema = z.object({
-  ok: z.boolean(),
-  message: z.string(),
-  code: z.string().nullish(),
-  error: z.string().nullish(),
-  errors: z.any().array().nullish(),
-}).openapi('BaseResponseSchema');
-
-export const ErrorResponseSchema = CreateResponseSchema(z.object({
-  date: z.string().date(),
-  requestUrl: z.string().url().nullish(),
-})).openapi('ErrorResponseSchema');
-
-
-
-/** Create http response zod schema */
-export function CreateResponseSchema<T extends ZodType>(payload: T) {
-  return BaseResponseSchema.extend({
-    data: payload
-  });
-}
 
 
 /** Send typed response */

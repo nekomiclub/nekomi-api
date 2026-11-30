@@ -1,10 +1,12 @@
 import axios from 'axios';
+
 import conf from '~/conf.js';
-import { IdsMoeKeys } from '~/intf/external-api/IdsMoe.api.js';
+import { IdsMoeKeys } from '~/interfaces/external-api/IdsMoe.api.js';
+import env from '~/utils/env.js';
 
 
 
-const baseURL = conf.URL.idsmoeAPI;
+const baseURL = conf.variables.idsmoe_api_url;
 
 export class IdsMoeAPI {
   static async getIds(malId: number): Promise<IdsMoeKeys> {
@@ -13,7 +15,7 @@ export class IdsMoeAPI {
 
     const { data } = await axios.get<IdsMoeKeys>(url, {
       headers: {
-        'Authorization': `Bearer ${conf.env.IDS_MOE_SK}`
+        'Authorization': `Bearer ${env('IDS_MOE_SK')}`
       }
     });
 

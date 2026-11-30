@@ -1,5 +1,6 @@
-import { MiddlewareType } from '~/service/MiddlewareService';
-import { ROLE_PERMISSION_ENUM } from '~/schemas/entities/Role.schema';
+import { ROLE_PERMISSION_ENUM } from '~/domain/Role.schema';
+import { MiddlewareType } from '~/services/MiddlewareService';
+
 import { UserId } from './BrandedIds';
 
 

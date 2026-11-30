@@ -1,8 +1,8 @@
-import DTS from '~/service/DataTransferService.js';
-import Logger from '~/service/LoggerService.js';
 import { HydratedDocument, Model, SortOrder } from 'mongoose';
-import { NekoError } from '~/service/ExceptionService.js';
-import { NestedKey, RepositoryGetQueryType, RepositoryQueriesType, ValueFromPath } from '~/intf/types.js';
+
+import { NestedKey, RepositoryGetQueryType, RepositoryQueriesType, ValueFromPath } from '~/interfaces/types.js';
+import { NekoError } from '~/services/exception.service.js';
+import Logger from '~/services/logger.service.js';
 import { excludeValuesFromArray } from '~/utils/utils.js';
 
 
@@ -26,7 +26,7 @@ interface IGetTopOfManyProps<T> {
 
 
 
-/** Unified model */
+/** Unified model @deprecated */
 export class UnifiedModelClass<RepositoryType> {
   protected RepositoryName = 'UnifiedRepository (unassigned)';
 
@@ -158,7 +158,7 @@ export class UnifiedModelClass<RepositoryType> {
 
 
 
-/** Unified repository to provide CRUD access to models */
+/** Unified repository to provide CRUD access to models @deprecated */
 export default class UnifiedRepositoryClass<RepositoryType> extends UnifiedModelClass<RepositoryType> {
   /**
    * Get single document with query
@@ -169,7 +169,7 @@ export default class UnifiedRepositoryClass<RepositoryType> extends UnifiedModel
     const result = await this.model.findOne(this.query2find(query));
     if (!result) throw new NekoError('sys:not_found', `Document with query ${JSON.stringify(query)} is not found`);
 
-    return DTS.parse(result);
+    return result;
   }
 
 
@@ -181,7 +181,7 @@ export default class UnifiedRepositoryClass<RepositoryType> extends UnifiedModel
   async getMany(query?: RepositoryGetQueryType<RepositoryType>): Promise<RepositoryType[]> {
     const results = await this.model.find(this.query2find(query));
 
-    return results.map(el => DTS.parse(el));
+    return results;
   }
 
 
@@ -190,7 +190,7 @@ export default class UnifiedRepositoryClass<RepositoryType> extends UnifiedModel
   async getSortedMany(query: RepositoryGetQueryType<RepositoryType> | undefined, { limit, sort }: IGetTopOfManyProps<RepositoryType>): Promise<RepositoryType[]> {
     const results = await this.model.find(this.query2find(query)).sort(sort).limit(limit);
 
-    return results.map(el => DTS.parse(el));
+    return results;
   }
 
 

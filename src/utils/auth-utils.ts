@@ -1,12 +1,13 @@
-import MiddlewareService from '~/service/MiddlewareService.js';
-import SessionService from '~/service/SessionService.js';
 import express from 'express';
-import { NekoError } from '~/service/ExceptionService.js';
-import { ROLE_PERMISSION_ENUM } from '~/schemas/entities/Role.schema.js';
-import { UserId, UserSessionId } from '~/intf/BrandedIds.js';
-import { asUserSessionId } from '~/intf/BrandedIds.js';
+
+import { asUserSessionId, UserId, UserSessionId } from '~/interfaces/BrandedIds.js';
+import { ensureUserAuthorization, ensureValidAPIKey } from '~/lib/auth-lib.js';
+import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
+import RoleRepository from '~/repositories/role.repository.js';
+import { NekoError } from '~/services/exception.service.js';
+import SessionServiceClass from '~/services/user-session.service.js';
+
 import { getAPIKey, getAuthorizationToken } from './http-utils.js';
-import { parseRolesPermissions } from '~/repo/RoleRepository.js';
 
 
 
@@ -31,9 +32,9 @@ export async function getSessionAuth(req: express.Request, res: express.Response
       permissions: req._nekomi.user?.permissions ?? []
     };
   } else {
-    const { user, sessionId } = await new SessionService().parse(getAuthorizationToken(req));
+    const { user, sessionId } = await new SessionServiceClass().getSession(getAuthorizationToken(req));
 
-    const permissions = await parseRolesPermissions(user.roles);
+    const permissions = await RoleRepository.getPermissions(user.roles);
 
     return {
       userId: user.id,
@@ -52,12 +53,14 @@ export async function getSessionAuth(req: express.Request, res: express.Response
  * @requires Session
  */
 export async function isRequesterAccountOwner(req: express.Request, targetUserId: string, state?: boolean): Promise<boolean> {
+  if (state) return state;
+
   try {
-    if (state) return state;
+    const token = getAuthorizationToken(req);
+    const actor = await ensureUserAuthorization(token);
 
-    const { user: currentUser } = await new MiddlewareService().checkAccess(getAuthorizationToken(req));
+    state = actor.user.id === targetUserId;
 
-    state = currentUser.id === targetUserId;
     return state;
   } catch (e) {
     return false;
@@ -75,10 +78,16 @@ export async function isRequesterAccountOwner(req: express.Request, targetUserId
 export async function isRequesterAdmin(req: express.Request, state?: boolean): Promise<boolean> {
   if (state) return state;
 
-  const { permissions } = await new MiddlewareService().checkAccess(getAuthorizationToken(req), [ROLE_PERMISSION_ENUM.BASIC]);
+  try {
+    const token = getAuthorizationToken(req);
+    const actor = await ensureUserAuthorization(token);
 
-  state = permissions?.includes(ROLE_PERMISSION_ENUM.ABSOLUTE) ?? false;
-  return state;
+    state = actor.permissions.includes(ROLE_PERMISSION_ENUM.enum.ABSOLUTE) ?? false;
+
+    return state;
+  } catch (e) {
+    return false;
+  }
 }
 
 
@@ -92,9 +101,11 @@ export async function isRequesterAdmin(req: express.Request, state?: boolean): P
 export async function isRequesterAPIValid(req: express.Request, state?: boolean): Promise<boolean> {
   if (state) return state;
 
-  await new MiddlewareService().checkAPIKey(getAPIKey(req));
+  const token = getAPIKey(req);
+  await ensureValidAPIKey(token);
 
   state = true;
+
   return state;
 }
 

@@ -1,9 +1,11 @@
 import z from 'zod';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { FeedRepositoryClass } from 'src/repositories/FeedRepository.js';
-import { Middleware } from 'src/services/MiddlewareService.js';
-import { ROLE_PERMISSION_ENUM } from 'src/schemas/entities/Role.schema.js';
-import { registry } from '~/service/openapi/registry.js';
+
+import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
+import { FeedRepositoryClass } from '~/repositories/feed.repository.js';
+import { CreateResponseSchema } from '~/services/exception.service.js';
+import { Middleware } from '~/services/middleware.service.js';
+import { registry } from '~/services/openapi/registry.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
 
@@ -42,8 +44,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
   const repo = new FeedRepositoryClass();
 
-  await repo.init(params.anime_id);
-  await repo.deleteOne();
+  await repo.deleteOne(params.anime_id);
 
 
 
@@ -58,7 +59,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
 export default EndpointMiddlewares([
   Middleware.CheckAPIKey(),
-  Middleware.CheckAccess([ROLE_PERMISSION_ENUM.ABSOLUTE]),
+  Middleware.CheckAccess([ROLE_PERMISSION_ENUM.enum.ABSOLUTE]),
 ], endpoint);
 
 

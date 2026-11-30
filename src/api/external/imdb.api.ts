@@ -1,6 +1,7 @@
 import axios from 'axios';
+
 import conf from '~/conf.js';
-import { IMDBTitle } from '~/intf/external-api/IMDB.api.js';
+import { IMDBTitle } from '~/interfaces/external-api/IMDB.api.js';
 
 
 
@@ -11,7 +12,7 @@ interface GetSearchTitlesProps {
 
 
 
-const baseURL = conf.URL.imdbAPI;
+const baseURL = conf.variables.imdb_url_api;
 
 export class IMDBAPI {
   static async searchTitles({ query }: GetSearchTitlesProps): Promise<IMDBTitle[]> {

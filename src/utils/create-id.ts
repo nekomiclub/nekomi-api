@@ -1,6 +1,7 @@
-import * as uuid from 'uuid';
-import { asUserLibId, asUserSessionId } from '~/intf/BrandedIds.js';
 import { nanoid } from 'nanoid';
+import * as uuid from 'uuid';
+
+import { asUserLibId, asUserSessionId } from '~/interfaces/BrandedIds.js';
 
 
 
@@ -14,8 +15,8 @@ export default function createId() {
 
 
 /** Create tiny id */
-export function createNanoId(length?: number) {
-  return nanoid(length ?? 8).replaceAll('_', 'u').replaceAll('-', 'd');
+export function createNanoId(length = 8) {
+  return nanoid(length).replaceAll('_', 'u').replaceAll('-', 'd').toLowerCase();
 }
 
 

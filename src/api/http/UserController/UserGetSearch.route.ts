@@ -1,20 +1,20 @@
-import DTS from '~/service/DataTransferService.js';
-import IUser, { IUserSearchResult, UserSearchResultSchema } from '~/schemas/entities/User.schema.js';
 import z from 'zod';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { Middleware } from '~/service/MiddlewareService.js';
-import { PaginationSchema } from '~/utils/pagination.js';
-import { RequestSearch, SearchServiceQueryParamsSchema, UserSearch } from '~/service/SearchService.js';
-import { UserRepositoryClass } from '~/repo/UserRepository.js';
-import { registry } from '~/service/openapi/registry.js';
+
+import { UserSearchResultSchema } from '~/repositories/domain/user.schema.js';
+import DTS from '~/services/dts.service.js';
+import { CreateResponseSchema } from '~/services/exception.service.js';
+import { registry } from '~/services/openapi/registry.js';
+import { UserSearchService } from '~/services/search.service.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
 
-const RequestQuerySchema = SearchServiceQueryParamsSchema;
+const RequestQueryParamsSchema = z.object({
+  q: z.string(),
+});
 
 const ResponseSchema = CreateResponseSchema(z.object({
-  results: UserSearchResultSchema.array(),
-  pagination: PaginationSchema.optional(),
+  results: UserSearchResultSchema.array()
 }));
 
 
@@ -25,7 +25,7 @@ registry.registerPath({
   summary: 'Search users',
   tags: ['User Router'],
   request: {
-    query: RequestQuerySchema,
+    query: RequestQueryParamsSchema
   },
   responses: {
     200: {
@@ -45,10 +45,10 @@ registry.registerPath({
  * Search users
  */
 const endpoint = HandleRequest(async (req, res) => {
-  const repo = new UserRepositoryClass();
-  const { results: searches, pagination } = await RequestSearch<IUser>(req, repo, UserSearch);
+  const { q } = RequestQueryParamsSchema.parse(req.query);
 
-  const results: IUserSearchResult[] = searches.map(result => DTS.toUserMinified(result));
+  const search = await UserSearchService.search(q);
+  const results = search.map(DTS.toUserSearchResult);
 
 
 
@@ -57,16 +57,13 @@ const endpoint = HandleRequest(async (req, res) => {
     message: 'Users searched',
     data: {
       results,
-      pagination
     }
   }, ResponseSchema));
 });
 
 
 
-export default EndpointMiddlewares([
-  Middleware.CheckAPIKey(),
-], endpoint);
+export default EndpointMiddlewares([], endpoint);
 
 
 

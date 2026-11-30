@@ -1,10 +1,11 @@
 import express from 'express';
 import multer from 'multer';
-import { CDNString, TeamId } from '~/intf/BrandedIds.js';
-import { Middleware } from '~/service/MiddlewareService.js';
-import { NekoError } from '~/service/ExceptionService.js';
-import { ROLE_PERMISSION_ENUM } from '~/schemas/entities/Role.schema.js';
-import { TeamRepositoryClass } from '~/repo/TeamRepository.js';
+
+import { CDNString, TeamId } from '~/interfaces/BrandedIds.js';
+import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
+import { TeamRepositoryClass } from '~/repositories/team.repository.js';
+import { NekoError } from '~/services/exception.service.js';
+import { Middleware } from '~/services/middleware.service.js';
 
 
 
@@ -16,7 +17,7 @@ const upload = multer();
 
 export const TeamControllerACUploadMiddlewares = [
   Middleware.CheckAPIKey(),
-  Middleware.CheckAccess([ROLE_PERMISSION_ENUM.BASIC]),
+  Middleware.CheckAccess([ROLE_PERMISSION_ENUM.enum.BASIC]),
   upload.single('file'),
 ];
 
@@ -39,7 +40,7 @@ export default async function HandleTeamControllerACUpload(req: express.Request,
 
 
   // Skip validation for root
-  if (!permissions?.includes(ROLE_PERMISSION_ENUM.ABSOLUTE)) {
+  if (!permissions?.includes(ROLE_PERMISSION_ENUM.enum.ABSOLUTE)) {
     const member = repo.document?.members.find(el => el.id === userId);
 
     if (!member || member.role !== 'leader') throw new NekoError('sys:action_prevented', `Only leader can update team settings`);

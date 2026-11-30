@@ -1,14 +1,15 @@
-import IAdmin, { ADMIN_SLUG } from '~/schemas/entities/Admin.schema.js';
-import UnifiedRepositoryClass from '~/repo/UnifiedRepository.js';
 import mongoose, { Schema } from 'mongoose';
-import { NekoError } from '~/service/ExceptionService.js';
-import { RepositoryQueriesType } from '~/intf/types.js';
+
+import { RepositoryQueriesType } from '~/interfaces/types.js';
+import AdminEntity, { ADMIN_SLUG_ENUM } from '~/repositories/domain/admin.schema.js';
+import UnifiedRepositoryClass from '~/repositories/UnifiedRepository.js';
+import { NekoError } from '~/services/exception.service.js';
 import { getUTC } from '~/utils/utils.js';
 
 
 
 /** Repository type. Reffers to the model interface */
-type RepositoryType = IAdmin<any, any>
+type RepositoryType = AdminEntity<any, any>
 
 const queries = (query: string): RepositoryQueriesType<RepositoryType> => {
   return { $or: [{ id: query }, { slug: query }] };
@@ -28,6 +29,7 @@ const model = mongoose.model<RepositoryType>('admin', schema);
 
 
 
+/** @deprecated */
 export default class AdminRepository extends UnifiedRepositoryClass<RepositoryType> {
   constructor() {
     super(model, queries);
@@ -47,7 +49,7 @@ export default class AdminRepository extends UnifiedRepositoryClass<RepositoryTy
 
 
 
-  async deleteOne(slug: ADMIN_SLUG): Promise<void> {
+  async deleteOne(slug: ADMIN_SLUG_ENUM): Promise<void> {
     throw new NekoError('sys:not_implemented');
   }
 

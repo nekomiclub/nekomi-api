@@ -1,11 +1,12 @@
-import SessionService from '~/service/SessionService.js';
-import conf from '~/conf.js';
 import z from 'zod';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { ErrorConstructor } from '~/service/ExceptionService.js';
-import { Middleware } from '~/service/MiddlewareService.js';
+
+import conf from '~/conf.js';
+import { CreateResponseSchema, NekoError } from '~/services/exception.service.js';
+import { Middleware } from '~/services/middleware.service.js';
+import { registry } from '~/services/openapi/registry.js';
+import SessionServiceClass from '~/services/user-session.service.js';
 import { getSessionAuth } from '~/utils/auth-utils.js';
-import { registry } from '~/service/openapi/registry.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
 
@@ -64,19 +65,19 @@ const endpoint = HandleRequest(async (req, res) => {
     const { userId, sessionId } = await getSessionAuth(req, res);
     const params = RequestParamsSchema.parse(req.params);
 
-    const session = new SessionService();
-    await session.init({ id: userId });
+    const repo = new SessionServiceClass();
+    await repo.init({ id: userId });
 
     const targetSessionId = params.sessionId ?? sessionId;
 
 
 
-    await session.logout(targetSessionId, sessionId);
-    await session.save();
+    await repo.close(sessionId, targetSessionId);
+    await repo.save();
 
     if (sessionId === targetSessionId) {
       // Logout current session
-      res.clearCookie(conf.vars.SESSION_COOKIE_NAME);
+      res.clearCookie(conf.variables.SESSION_COOKIE_NAME);
 
       return res.status(200).json(SendResponse({
         ok: true,
@@ -92,9 +93,9 @@ const endpoint = HandleRequest(async (req, res) => {
       }, ResponseSchema));
     }
   } catch (e) {
-    res.clearCookie(conf.vars.SESSION_COOKIE_NAME);
+    res.clearCookie(conf.variables.SESSION_COOKIE_NAME);
 
-    if (e instanceof ErrorConstructor && (e.status && e.status < 500)) return res.status(200).json(SendResponse({
+    if (e instanceof NekoError && (e.status && e.status < 500)) return res.status(200).json(SendResponse({
       ok: true,
       message: 'Session logged out',
       data: null

@@ -1,7 +1,9 @@
-import Logger from './LoggerService.js';
-import conf from '~/conf.js';
 import mongoose from 'mongoose';
 import ms from 'ms';
+
+import conf from '~/conf.js';
+
+import Logger from './logger.service.js';
 
 
 
@@ -10,6 +12,7 @@ const RETRY_TIMEOUT_MS = ms('5sec');
 
 
 
+/** @deprecated */
 class DatabaseServiceConstructor {
   private _retryAttemps = 0;
 
@@ -41,5 +44,6 @@ class DatabaseServiceConstructor {
 
 
 
+/** @deprecated */
 const DatabaseService = new DatabaseServiceConstructor();
 export default DatabaseService;

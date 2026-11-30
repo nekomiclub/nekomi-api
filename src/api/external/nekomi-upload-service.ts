@@ -1,9 +1,10 @@
 import FormData from 'form-data';
-import Logger from '~/service/LoggerService.js';
+
 import conf from '~/conf.js';
+import { CDNString } from '~/interfaces/BrandedIds.js';
+import { NUS_UPLOAD_TYPE } from '~/interfaces/external-api/INekomiUploadService.api.js';
+import Logger from '~/services/logger.service.js';
 import { $http } from '~/utils/http-utils.js';
-import { CDNString } from '~/intf/BrandedIds.js';
-import { NUS_UPLOAD_TYPE } from '~/intf/external-api/INekomiUploadService.api.js';
 
 
 
@@ -27,7 +28,7 @@ interface IUploadFile {
 
 
 
-const baseURL = conf.URL.nekomiUploadService;
+const baseURL = conf.variables.nekomi_uploads_service_url;
 
 export class NekomiUploadService {
   static async uploadFile({ buffer, type, uploaderId }: IUploadFileProps): Promise<IUploadFile> {

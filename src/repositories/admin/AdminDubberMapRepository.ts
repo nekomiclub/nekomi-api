@@ -1,14 +1,15 @@
-import AdminRepository from './AdminRepository.js';
-import DTS from '~/service/DataTransferService.js';
-import Logger from '~/service/LoggerService.js';
+import { isTesting } from '~/conf.js';
+import { ADMIN_SLUG_ENUM, AdminTeamMapData, AdminTeamsMap } from '~/repositories/domain/admin.schema.js';
+import { NekoError } from '~/services/exception.service.js';
+import Logger from '~/services/logger.service.js';
 import createId, { createNanoId } from '~/utils/create-id.js';
-import { ADMIN_SLUG, AdminTeamsMapType, IAdminTeamMapData } from '~/schemas/entities/Admin.schema.js';
-import { NekoError } from '~/service/ExceptionService.js';
-import { TestMode } from '~/conf.js';
 import { getUTC } from '~/utils/utils.js';
 
+import AdminRepository from './AdminRepository.js';
 
 
+
+/** @deprecated */
 export default class AdminTeamMapRepositoryClass extends AdminRepository {
   constructor() {
     super();
@@ -19,14 +20,14 @@ export default class AdminTeamMapRepositoryClass extends AdminRepository {
 
 
   async create() {
-    const slug = ADMIN_SLUG.TEAMS_MAP;
+    const slug = ADMIN_SLUG_ENUM.enum.TEAMS_MAP;
 
     const exist = await this.safeGetOne({ slug });
     if (exist) throw new NekoError('sys:already_exist', `Admin document "${slug}" already exist`);
 
-    const id = TestMode ? `~testing-${createNanoId()}` : createId();
+    const id = isTesting ? `~testing-${createNanoId()}` : createId();
 
-    const payload: AdminTeamsMapType = {
+    const payload: AdminTeamsMap = {
       id,
       slug,
       created_at: getUTC().ISO,
@@ -40,12 +41,12 @@ export default class AdminTeamMapRepositoryClass extends AdminRepository {
     Logger.info(`[${this.RepositoryName}]: New document has been created! [id: ${id}]`);
     this._doc = document;
 
-    return DTS.parse(payload);
+    return payload;
   }
 
 
 
-  setTeams(data: IAdminTeamMapData[]) {
+  setTeams(data: AdminTeamMapData[]) {
     if (!this._doc) throw new NekoError('sys:document_not_initialized');
 
     this._set('data', data);

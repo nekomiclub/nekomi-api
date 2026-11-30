@@ -1,11 +1,12 @@
 import z from 'zod';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { Middleware } from '~/service/MiddlewareService.js';
-import { NekoError } from '~/service/ExceptionService.js';
-import { ROLE_PERMISSION_ENUM } from '~/schemas/entities/Role.schema.js';
-import { UserRepositoryClass } from '~/repo/UserRepository.js';
-import { asUserId } from '~/intf/BrandedIds.js';
-import { registry } from '~/service/openapi/registry.js';
+
+import { asUserId } from '~/interfaces/BrandedIds.js';
+import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
+import { UserRepositoryClass } from '~/repositories/user.repository.js';
+import { CreateResponseSchema, NekoError } from '~/services/exception.service.js';
+import { Middleware } from '~/services/middleware.service.js';
+import { registry } from '~/services/openapi/registry.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
 
@@ -92,7 +93,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
     await repo.init({ id: userId });
   } else {
-    if (permissions?.includes(ROLE_PERMISSION_ENUM.ABSOLUTE)) {
+    if (permissions?.includes(ROLE_PERMISSION_ENUM.enum.ABSOLUTE)) {
       // Update target user if current user is eligible to do this
 
       await repo.init({ id: targetId });
@@ -127,7 +128,6 @@ const endpoint = HandleRequest(async (req, res) => {
     const { anime_id, dubber_id, episode, progress, viewtime } = edit_view_progress;
 
     repo.setViewProgress({ anime_id, dubber_id, episode, progress });
-    repo.increaseTotalViewtime(viewtime);
 
     diff.push(`View progress for "${anime_id}" updated`);
   }
@@ -166,7 +166,7 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
 export default EndpointMiddlewares([
-  Middleware.CheckAccess([ROLE_PERMISSION_ENUM.BASIC]),
+  Middleware.CheckAccess([ROLE_PERMISSION_ENUM.enum.BASIC]),
   Middleware.CheckAPIKey(),
 ], endpoint);
 

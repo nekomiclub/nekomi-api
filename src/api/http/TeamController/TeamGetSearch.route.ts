@@ -1,20 +1,20 @@
-import DTS from '~/service/DataTransferService.js';
-import ITeam, { TeamSearchResultSchema } from '~/schemas/entities/Team.schema.js';
 import z from 'zod';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { Middleware } from '~/service/MiddlewareService.js';
-import { PaginationSchema } from '~/utils/pagination.js';
-import { RequestSearch, SearchServiceQueryParamsSchema, TeamSearch } from '~/service/SearchService.js';
-import { TeamRepositoryClass } from '~/repo/TeamRepository.js';
-import { registry } from '~/service/openapi/registry.js';
+
+import { TeamSearchResultSchema } from '~/repositories/domain/team.schema.js';
+import DTS from '~/services/dts.service.js';
+import { CreateResponseSchema } from '~/services/exception.service.js';
+import { registry } from '~/services/openapi/registry.js';
+import { TeamSearchService } from '~/services/search.service.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
 
-const RequestQuerySchema = SearchServiceQueryParamsSchema;
+const RequestQueryParamsSchema = z.object({
+  q: z.string(),
+});
 
 const ResponseSchema = CreateResponseSchema(z.object({
-  results: TeamSearchResultSchema.array(),
-  pagination: PaginationSchema.optional()
+  results: TeamSearchResultSchema.array()
 }));
 
 
@@ -25,7 +25,7 @@ registry.registerPath({
   summary: 'Search teams',
   tags: ['Team Router'],
   request: {
-    query: RequestQuerySchema
+    query: RequestQueryParamsSchema
   },
   responses: {
     200: {
@@ -41,35 +41,29 @@ registry.registerPath({
 
 
 
-/**
- * Search dubbers
- */
 const endpoint = HandleRequest(async (req, res) => {
-  const { results: searches, pagination } = await RequestSearch<ITeam>(req, new TeamRepositoryClass(), TeamSearch);
+  const { q } = RequestQueryParamsSchema.parse(req.query);
 
-  const results = searches.map(result => DTS.toTeamSearchResult(result));
+  const search = await TeamSearchService.search(q);
+  const results = search.map(DTS.toTeamSearchResult);
 
 
 
   return res.status(200).json(SendResponse({
     ok: true,
-    message: 'Dubbers searched',
+    message: 'Teams searched',
     data: {
       results,
-      pagination
     }
   }, ResponseSchema));
 });
 
 
 
-export default EndpointMiddlewares([
-  Middleware.CheckAPIKey(),
-], endpoint);
+export default EndpointMiddlewares([], endpoint);
 
 
 
 export const TeamGetSearchRouteSchemas = {
-  RequestQuerySchema,
   ResponseSchema,
 };

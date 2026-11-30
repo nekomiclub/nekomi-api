@@ -1,14 +1,16 @@
-import DTS from '~/service/DataTransferService.js';
-import MiddlewareService from '~/service/MiddlewareService.js';
 import z from 'zod';
-import { ArgumentTypes, zBoolean } from '~/intf/types.js';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse, getAuthorizationToken } from '~/utils/http-utils.js';
-import { IUserPublic, USER_RESTRICTION_ENUM, UserLibSchema, UserPublicSchema, UserViewProgressSchema } from '~/schemas/entities/User.schema.js';
-import { ROLE_PERMISSION_ENUM } from '~/schemas/entities/Role.schema.js';
-import { UserRepositoryClass } from '~/repo/UserRepository.js';
-import { isEligible, isRequesterAPIValid, isRequesterAccountOwner, isRequesterAdmin } from '~/utils/auth-utils.js';
-import { parseRolesPermissions } from '~/repo/RoleRepository.js';
-import { registry } from '~/service/openapi/registry.js';
+
+import { ArgumentTypes, zBoolean } from '~/interfaces/types.js';
+import { ensureUserAuthorization } from '~/lib/auth-lib.js';
+import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
+import { USER_RESTRICTION_ENUM, UserLibSchema, UserPublic, UserPublicSchema, UserViewProgressSchema } from '~/repositories/domain/user.schema.js';
+import RoleRepository from '~/repositories/role.repository.js';
+import { UserRepositoryClass } from '~/repositories/user.repository.js';
+import { CreateResponseSchema } from '~/services/exception.service.js';
+import { registry } from '~/services/openapi/registry.js';
+import { isEligible, isRequesterAccountOwner, isRequesterAdmin, isRequesterAPIValid } from '~/utils/auth-utils.js';
+import { EndpointMiddlewares, getAuthorizationToken, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import parseUserLibs from '~/utils/parse-user-libs.js';
 
 
 
@@ -19,8 +21,8 @@ const UserExtendedSchema = z.object({
 });
 
 const UserPermissionsSchema = z.object({
-  permissions: z.nativeEnum(ROLE_PERMISSION_ENUM).openapi('ROLE_PERMISSION_ENUM').array(),
-  restrictions: z.nativeEnum(USER_RESTRICTION_ENUM).openapi('USER_RESTRICTION_ENUM').array()
+  permissions: ROLE_PERMISSION_ENUM.array(),
+  restrictions: USER_RESTRICTION_ENUM.array()
 });
 
 const UserDataSchema = z.object({
@@ -120,14 +122,15 @@ const endpoint = HandleRequest(async (req, res) => {
   // Initialize repository
   if (!query) {
     // Get query from session
-    const { user } = await new MiddlewareService().checkAccess(getAuthorizationToken(req));
+    const token = getAuthorizationToken(req);
+    const { user } = await ensureUserAuthorization(token);
 
     await repo.init({ id: user.id });
-  } else await repo.init(query);
+  } else await repo.init({ $or: [{ id: query }, { username: query }] });
 
 
 
-  let user: IUserPublic | undefined;
+  let user: UserPublic | undefined;
   let user_extended: z.infer<typeof UserExtendedSchema> | undefined;
   let user_permissions: z.infer<typeof UserPermissionsSchema> | undefined;
   let user_email: string | undefined;
@@ -142,7 +145,7 @@ const endpoint = HandleRequest(async (req, res) => {
   if (get_permissions) {
     if (isEligible(`get_permissions`, (await checkIsAdmin(req, isUserAdmin) || await checkIsOwner(req, repo.document.id, isUserOwner)) && await checkIsAPIKey(req, isAPIKeyValid))) {
       user_permissions = {
-        permissions: await parseRolesPermissions(repo.document.roles),
+        permissions: await RoleRepository.getPermissions(repo.document.roles),
         restrictions: repo.document.restrictions
       };
     }
@@ -151,7 +154,7 @@ const endpoint = HandleRequest(async (req, res) => {
   // Handle is_extended
   if (is_extended && isEligible(`is_extended`, await checkIsAPIKey(req, isAPIKeyValid))) {
     user_extended = {
-      libs: await DTS.parseUserLibs(req, repo.document),
+      libs: await parseUserLibs(req, repo.document),
       view_progress: repo.document.view_progress,
       total_viewtime: repo.document.total_viewtime
     };

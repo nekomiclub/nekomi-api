@@ -1,8 +1,11 @@
-import HandleTeamControllerACUpload, { TeamControllerACUploadMiddlewares } from './_utils.js';
 import z from 'zod';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { TeamRepositoryClass } from '~/repo/TeamRepository.js';
-import { registry } from '~/service/openapi/registry.js';
+
+import { TeamRepositoryClass } from '~/repositories/team.repository.js';
+import { CreateResponseSchema } from '~/services/exception.service.js';
+import { registry } from '~/services/openapi/registry.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+
+import HandleTeamControllerACUpload, { TeamControllerACUploadMiddlewares } from './_utils.js';
 
 
 

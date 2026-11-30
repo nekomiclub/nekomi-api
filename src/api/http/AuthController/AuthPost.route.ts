@@ -1,16 +1,16 @@
-import DTS from '~/service/DataTransferService.js';
-import Logger from '~/service/LoggerService.js';
-import SessionService from '~/service/SessionService.js';
-import UserRepository, { UserRepositoryClass } from '~/repo/UserRepository.js';
 import firebase from 'firebase-admin';
 import z from 'zod';
-import { AUTH_METHOD } from '~/schemas/auth.schema.js';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse, setSessionCookie } from '~/utils/http-utils.js';
-import { DevelopmentMode, TestMode } from '~/conf.js';
-import { ErrorConstructor, NekoError } from '~/service/ExceptionService.js';
-import { Middleware } from '~/service/MiddlewareService.js';
-import { USER_RESTRICTION_ENUM, UserMinifiedSchema, UserSessionSchema } from '~/schemas/entities/User.schema.js';
-import { registry } from '~/service/openapi/registry.js';
+
+import { isDevelopment, isTesting } from '~/conf.js';
+import { USER_RESTRICTION_ENUM, UserMinifiedSchema, UserSessionSchema } from '~/repositories/domain/user.schema.js';
+import UserRepository, { UserRepositoryClass } from '~/repositories/user.repository.js';
+import DTS from '~/services/dts.service.js';
+import { CreateResponseSchema, NekoError } from '~/services/exception.service.js';
+import Logger from '~/services/logger.service.js';
+import { Middleware } from '~/services/middleware.service.js';
+import { registry } from '~/services/openapi/registry.js';
+import SessionServiceClass, { AUTH_METHOD } from '~/services/user-session.service.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse, setSessionCookie } from '~/utils/http-utils.js';
 
 
 
@@ -73,7 +73,7 @@ const endpoint = HandleRequest(async (req, res) => {
     if (!token) throw new NekoError('auth:token_miss');
 
     try {
-      if (TestMode) {
+      if (isTesting) {
         // Set email as token in test mode
         email = token;
       } else {
@@ -83,8 +83,8 @@ const endpoint = HandleRequest(async (req, res) => {
         email = data.email;
       }
     } catch (e) {
-      if (e instanceof ErrorConstructor) throw e;
-      if (DevelopmentMode) Logger.error(`[Auth (${method})]: Authorization failed`, e);
+      if (e instanceof NekoError) throw e;
+      if (isDevelopment) Logger.error(`[Auth (${method})]: Authorization failed`, e);
 
       throw new NekoError(`auth:failed`);
     }
@@ -94,34 +94,33 @@ const endpoint = HandleRequest(async (req, res) => {
 
 
 
-  let user = await UserRepository.safeGetOne({ email });
+  let user = await UserRepository.findOne({ email });
 
   // Create new user if not found
   if (!user) {
     isUserNew = true;
 
     const repo = new UserRepositoryClass();
-    await repo.create();
 
-    await repo.setUsername(email.split('@')[0].toLowerCase(), { provided: true });
-    await repo.setEmail(email);
+    await repo.insertOne({
+      email,
+      username: email.split('@')[0].toLowerCase().replace(/\s|-/, '_'),
+    });
 
-    await repo.save();
-
-    user = repo.document!;
+    user = repo.document;
   }
 
   // Prevent banned users from authorizing
-  if (user.restrictions.includes(USER_RESTRICTION_ENUM.BANNED)) throw new NekoError('user:banned');
+  if (user.restrictions.includes(USER_RESTRICTION_ENUM.enum.BANNED)) throw new NekoError('user:banned');
 
-  const session = new SessionService();
-  await session.init({ email });
+  const repo = new SessionServiceClass();
+  await repo.init({ email });
 
-  const { token: sessionToken, session: sessionData } = await session.open({ is_limited: !isUserNew });
+  const { token: sessionToken, session: sessionData } = await repo.create({ is_limited: !isUserNew });
 
-  await session.save();
+  await repo.save();
 
-  await setSessionCookie(sessionToken, res);
+  setSessionCookie(sessionToken, res);
 
   return res.status(200).json(SendResponse({
     ok: true,

@@ -1,11 +1,10 @@
 import conf from '~/conf.js';
+import { IHikkaAnime , IHikkaMALIntegration } from '~/interfaces/external-api/IHikka.api.js';
 import { $http } from '~/utils/http-utils.js';
-import { IHikkaAnime } from '~/intf/external-api/IHikka.api.js';
-import { IHikkaMALIntegration } from '~/intf/external-api/IHikka.api.js';
 
 
 
-const baseURL = conf.URL.hikkaAPI;
+const baseURL = conf.variables.hikka_api_url;
 
 export class HikkaAPI {
   static async getMALIntegration(slug: string): Promise<IHikkaMALIntegration> {

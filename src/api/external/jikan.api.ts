@@ -1,6 +1,7 @@
 import axios from 'axios';
+
 import conf from '~/conf.js';
-import { IJikanAnime, IJikanAnimeEpisode } from '~/intf/external-api/IJikan.api.js';
+import { IJikanAnime, IJikanAnimeEpisode } from '~/interfaces/external-api/IJikan.api.js';
 
 
 
@@ -18,7 +19,7 @@ interface IJikanGetAnimeEpisodes {
 
 
 
-const baseURL = conf.URL.jikanAPI;
+const baseURL = conf.variables.jikan_api_url;
 
 export class JikanAPI {
   static async getAnime(malId: number): Promise<IJikanAnime> {

@@ -1,20 +1,20 @@
-import DTS from '~/service/DataTransferService.js';
-import IAnime, { AnimeSearchResultSchema, IAnimeSearchResult } from '~/schemas/entities/Anime.schema.js';
 import z from 'zod';
-import { AnimeRepositoryClass } from '~/repo/AnimeRepository.js';
-import { AnimeSearch, RequestSearch, SearchServiceQueryParamsSchema } from '~/service/SearchService.js';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { Middleware } from '~/service/MiddlewareService.js';
-import { PaginationSchema } from '~/utils/pagination.js';
-import { registry } from '~/service/openapi/registry.js';
+
+import { AnimeSearchResultSchema } from '~/repositories/domain/anime.schema.js';
+import DTS from '~/services/dts.service.js';
+import { CreateResponseSchema } from '~/services/exception.service.js';
+import { registry } from '~/services/openapi/registry.js';
+import { AnimeSearchService } from '~/services/search.service.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
 
 
 
-const RequestQuerySchema = SearchServiceQueryParamsSchema;
+const RequestQueryParamsSchema = z.object({
+  q: z.string(),
+});
 
 const ResponseSchema = CreateResponseSchema(z.object({
   results: AnimeSearchResultSchema.array(),
-  pagination: PaginationSchema.optional()
 }));
 
 
@@ -25,7 +25,7 @@ registry.registerPath({
   summary: 'Search anime',
   tags: ['Anime Router'],
   request: {
-    query: RequestQuerySchema
+    query: RequestQueryParamsSchema
   },
   responses: {
     200: {
@@ -45,10 +45,10 @@ registry.registerPath({
  * Search anime documents
  */
 const endpoint = HandleRequest(async (req, res) => {
-  const repo = new AnimeRepositoryClass();
-  const { results: raw, pagination } = await RequestSearch<IAnime>(req, repo, AnimeSearch);
+  const { q } = RequestQueryParamsSchema.parse(req.query);
 
-  const results: IAnimeSearchResult[] = raw.map(result => DTS.toAnimeSearchResult(result));
+  const search = await AnimeSearchService.search(q);
+  const results = search.map(DTS.toAnimeSearchResult);
 
 
 
@@ -57,20 +57,17 @@ const endpoint = HandleRequest(async (req, res) => {
     message: 'Animes searched',
     data: {
       results,
-      pagination
     }
   }, ResponseSchema));
 });
 
 
 
-export default EndpointMiddlewares([
-  Middleware.CheckAPIKey(),
-], endpoint);
+export default EndpointMiddlewares([], endpoint);
 
 
 
 export const AnimeGetSearchRouteSchemas = {
-  RequestQuerySchema,
+  RequestQueryParamsSchema,
   ResponseSchema,
 };

@@ -1,11 +1,12 @@
 import express from 'express';
 import multer from 'multer';
 import z from 'zod';
-import { CDNString, asUserId } from '~/intf/BrandedIds.js';
-import { Middleware } from '~/service/MiddlewareService.js';
-import { NekoError } from '~/service/ExceptionService.js';
-import { ROLE_PERMISSION_ENUM } from '~/schemas/entities/Role.schema.js';
-import { UserRepositoryClass } from '~/repo/UserRepository.js';
+
+import { asUserId, CDNString } from '~/interfaces/BrandedIds.js';
+import { ROLE_PERMISSION_ENUM } from '~/repositories/domain/role.schema.js';
+import { UserRepositoryClass } from '~/repositories/user.repository.js';
+import { NekoError } from '~/services/exception.service.js';
+import { Middleware } from '~/services/middleware.service.js';
 
 
 
@@ -17,7 +18,7 @@ const upload = multer();
 
 export const UserControllerACUploadMiddlewares = [
   Middleware.CheckAPIKey(),
-  Middleware.CheckAccess([ROLE_PERMISSION_ENUM.BASIC]),
+  Middleware.CheckAccess([ROLE_PERMISSION_ENUM.enum.BASIC]),
   upload.single('file'),
 ];
 
@@ -55,7 +56,7 @@ export default async function HandleUserControllerACUpload(req: express.Request,
 
     await repo.init({ id: userId });
   } else {
-    if (permissions?.includes(ROLE_PERMISSION_ENUM.ABSOLUTE)) {
+    if (permissions?.includes(ROLE_PERMISSION_ENUM.enum.ABSOLUTE)) {
       // Update target user if current user is eligible to do this
 
       await repo.init({ id: targetId });
@@ -64,5 +65,5 @@ export default async function HandleUserControllerACUpload(req: express.Request,
 
 
 
-  return repo[method](file.buffer);
+  return repo[method](file.buffer, userId);
 }

@@ -1,5 +1,7 @@
 import crypto from 'crypto';
-import { ISODateString, asISODateString } from '~/intf/BrandedIds.js';
+
+import { ANIME_SEASON_ENUM, AnimeSeasonsMonthList, AnimeSeasonsOrderList } from '~/data/AnimePrimitives.js';
+import { asISODateString, ISODateString } from '~/interfaces/BrandedIds.js';
 
 
 
@@ -91,7 +93,7 @@ export function buffer2hash(data: Buffer) {
 
 
 
-export function removeMarkdown(text: string): string {
+export function stripMarkdown(text: string): string {
   return text
     // Remove code blocks
     .replace(/```[\s\S]*?```/g, '')
@@ -222,15 +224,34 @@ export function extractAnimeContentSeason(title: string): number {
 
 
 
-export function getObjectKeyByValue<
-  T extends Record<string, string | number>
->(obj: T, value: string | number): keyof T | null {
-  return (Object.keys(obj) as (keyof T)[]).find(
-    key => obj[key] === value
-  ) ?? null;
-}
+/** Join strings with space */
+export const joinStrings = (...strings: (string | number | null | undefined | boolean)[]) => strings.filter(Boolean).join(' ');
 
 
 
-/** Return data with strict types */
-export const asType = <T>(data: T) => data satisfies T;
+/** Get current anime season */
+export const getAnimeSeason = () => AnimeSeasonsMonthList[getUTC().month + 1];
+
+
+
+/** Get previous anime season */
+export const getPreviousAnimeSeason = (offset = -1) => AnimeSeasonsOrderList.at(AnimeSeasonsOrderList.indexOf(getAnimeSeason()) + offset) as ANIME_SEASON_ENUM;
+
+
+
+export type SeasonWindow = {
+  /** This year's seasons up to the given one, newest first */
+  current: ANIME_SEASON_ENUM[]
+
+  /** Remaining seasons from last year, newest first */
+  previous: ANIME_SEASON_ENUM[]
+};
+
+export const getSeasonWindow = (season: ANIME_SEASON_ENUM): SeasonWindow => {
+  const i = AnimeSeasonsOrderList.indexOf(season);
+
+  return {
+    current: AnimeSeasonsOrderList.slice(0, i + 1).reverse(),
+    previous: AnimeSeasonsOrderList.slice(i + 1).reverse(),
+  };
+};

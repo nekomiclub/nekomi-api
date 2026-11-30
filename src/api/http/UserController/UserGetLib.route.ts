@@ -1,14 +1,16 @@
-import AnimeRepository from '~/repo/AnimeRepository.js';
-import DTS from '~/service/DataTransferService.js';
 import z from 'zod';
-import { AnimeMinifiedSchema, IAnimeMinified } from '~/schemas/entities/Anime.schema.js';
-import { CreateResponseSchema, EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
-import { Middleware } from '~/service/MiddlewareService.js';
-import { NekoError } from '~/service/ExceptionService.js';
-import { UserLibSchema, UserMinifiedSchema } from '~/schemas/entities/User.schema.js';
-import { UserRepositoryClass } from '~/repo/UserRepository.js';
+
+import AnimeRepository from '~/repositories/anime.repository.js';
+import { AnimeMinified, AnimeMinifiedSchema } from '~/repositories/domain/anime.schema.js';
+import { UserLibSchema, UserMinifiedSchema } from '~/repositories/domain/user.schema.js';
+import { UserRepositoryClass } from '~/repositories/user.repository.js';
+import DTS from '~/services/dts.service.js';
+import { CreateResponseSchema, NekoError } from '~/services/exception.service.js';
+import { Middleware } from '~/services/middleware.service.js';
+import { registry } from '~/services/openapi/registry.js';
 import { isRequesterAccountOwner, isRequesterAdmin } from '~/utils/auth-utils.js';
-import { registry } from '~/service/openapi/registry.js';
+import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import parseUserLibs from '~/utils/parse-user-libs.js';
 
 
 
@@ -56,7 +58,7 @@ const endpoint = HandleRequest(async (req, res) => {
   const { libId, qr: query } = RequestParamsSchema.parse(req.params);
 
   const repo = new UserRepositoryClass();
-  await repo.init(query);
+  await repo.init({ $or: [{ id: query }, { username: query }] });
 
   const lib = repo.document?.libs.find(el => el.id === libId);
   if (!lib) throw new NekoError(`sys:not_found`, `User lib "${libId}" is not found`);
@@ -68,10 +70,10 @@ const endpoint = HandleRequest(async (req, res) => {
     if (!await isRequesterAdmin(req) && !is_owner) throw new NekoError('sys:action_prevented', `You are not eligible for retrieve user private lib`);
   }
 
-  const documents = await AnimeRepository.getMany({ id: { $in: lib.anime_ids } });
-  const catalog: IAnimeMinified[] = documents.map(el => DTS.toAnimeMinified(el));
+  const documents = await AnimeRepository.find({ id: { $in: lib.anime_ids } });
+  const catalog: AnimeMinified[] = documents.map(el => DTS.toAnimeMinified(el));
 
-  const libs = await DTS.parseUserLibs(req, repo.document);
+  const libs = await parseUserLibs(req, repo.document);
   const user = DTS.toUserMinified(repo.document);
 
 
