@@ -13,7 +13,7 @@ const config = {
 
   },
 
-  migrationsDir: 'migrations',
+  migrationsDir: './src/__migrations',
   changelogCollectionName: 'changelog',
   lockCollectionName: 'changelog_lock',
   lockTtl: 0,
