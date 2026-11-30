@@ -25,7 +25,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 # ---- Build: compile TypeScript ----
 FROM deps AS build
 
-COPY tsconfig.json ./
+COPY tsconfig.json errors_list.json ./
 COPY src ./src
 
 RUN pnpm run build
@@ -56,7 +56,7 @@ WORKDIR /app
 
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-COPY package.json errors_list.json ./
+COPY package.json errors_list.json migrate-mongo-config.js ./
 
 USER node
 EXPOSE 80

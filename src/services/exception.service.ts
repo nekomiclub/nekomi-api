@@ -2,12 +2,12 @@ import { AxiosError } from 'axios';
 import express from 'express';
 import z, { ZodError, ZodType } from 'zod';
 
-import errorsList from '~/../errors_list.json' with {type: 'json'};
 import conf, { isDevelopment } from '~/conf.js';
 import { zISO } from '~/interfaces/types.js';
 import { SendResponse } from '~/utils/http-utils.js';
 import { getUTC } from '~/utils/utils.js';
 
+import errorsList from '../../errors_list.json' with {type: 'json'};
 import Logger from './logger.service.js';
 
 

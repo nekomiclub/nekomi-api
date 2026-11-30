@@ -205,6 +205,9 @@ importers:
       meilisearch:
         specifier: ^0.63.0
         version: 0.63.0
+      migrate-mongo:
+        specifier: ^14.0.7
+        version: 14.0.7(mongodb@7.9.1)
       mongodb:
         specifier: ^7.0.0
         version: 7.9.1
@@ -329,9 +332,6 @@ importers:
       madge:
         specifier: ^8.0.0
         version: 8.0.0(supports-color@5.5.0)(typescript@5.9.3)
-      migrate-mongo:
-        specifier: ^14.0.7
-        version: 14.0.7(mongodb@7.9.1)
       nodemon:
         specifier: ^2.0.20
         version: 2.0.22

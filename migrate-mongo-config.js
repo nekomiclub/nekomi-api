@@ -6,6 +6,10 @@ dotenv();
 
 
 
+const isDocker = !!process.env.DOCKER;
+
+
+
 const config = {
   mongodb: {
     url: `mongodb+srv://${process.env['DATABASE_USR']}:${process.env['DATABASE_PWD']}@${process.env['DATABASE_HOST']}`,
@@ -13,11 +17,11 @@ const config = {
 
   },
 
-  migrationsDir: 'migrations',
+  migrationsDir: `./${isDocker ? 'dist' : 'src'}/__migrations`,
   changelogCollectionName: 'changelog',
   lockCollectionName: 'changelog_lock',
   lockTtl: 0,
-  migrationFileExtension: '.ts',
+  migrationFileExtension: isDocker ? '.js' : '.ts',
   useFileHash: false,
   moduleSystem: 'esm',
 };
