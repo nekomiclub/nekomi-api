@@ -56,7 +56,7 @@ WORKDIR /app
 
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-COPY package.json errors_list.json migrations migrate-mongo-config.js ./
+COPY package.json errors_list.json migrate-mongo-config.js ./
 
 USER node
 EXPOSE 80
