@@ -25,7 +25,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 # ---- Build: compile TypeScript ----
 FROM deps AS build
 
-COPY tsconfig.json ./
+COPY tsconfig.json errors_list.json ./
 COPY src ./src
 
 RUN pnpm run build
