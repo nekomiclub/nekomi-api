@@ -9,7 +9,7 @@ import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { CreateResponseSchema } from '~/services/exception.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAccountOwner, isRequesterAdmin, isRequesterAPIValid } from '~/utils/auth-utils.js';
-import { EndpointMiddlewares, getAuthorizationToken, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, getAuthorizationToken, HandleRequest, RequestHeaders, SendResponse } from '~/utils/http-utils.js';
 import parseUserLibs from '~/utils/parse-user-libs.js';
 
 
@@ -60,7 +60,8 @@ registry.registerPath({
   summary: 'Get the authenticated user',
   tags: ['User Router'],
   request: {
-    query: RequestQuerySchema
+    query: RequestQuerySchema,
+    headers: RequestHeaders(['weak_api_key', 'auth'])
   },
   responses: {
     200: {
@@ -81,7 +82,8 @@ registry.registerPath({
   tags: ['User Router'],
   request: {
     params: RequestParamsSchema.required(),
-    query: RequestQuerySchema
+    query: RequestQuerySchema,
+    headers: RequestHeaders(['weak_api_key', 'weak_auth'])
   },
   responses: {
     200: {

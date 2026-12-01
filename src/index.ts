@@ -28,13 +28,20 @@ import swaggerRouter from './services/openapi/swagger.js';
 export const app = express();
 
 //* === Use HTTP middlewares
+app.set('trust proxy', 1);
+
 app.use(cookieParser());
-app.use(bodyParser.json({ limit: '50mb' }));
+app.use(bodyParser.json({ limit: '200kb' }));
 app.use(Middleware.TraceRequest());
 
 app.use(cors({
   origin: [conf.variables.nekomi_nextjs_url],
   credentials: true,
+}));
+
+app.use(cors({
+  origin: '*',
+  credentials: false,
 }));
 
 

@@ -10,7 +10,7 @@ import Logger from '~/services/logger.service.js';
 import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import SessionServiceClass, { AUTH_METHOD } from '~/services/user-session.service.js';
-import { EndpointMiddlewares, HandleRequest, SendResponse, setSessionCookie } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, RequestHeaders, SendResponse, setSessionCookie } from '~/utils/http-utils.js';
 
 
 
@@ -39,7 +39,8 @@ registry.registerPath({
           schema: RequestBodySchema
         }
       }
-    }
+    },
+    headers: RequestHeaders(['api_key'])
   },
   responses: {
     200: {

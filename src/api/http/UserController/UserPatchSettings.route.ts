@@ -6,7 +6,7 @@ import { UserRepositoryClass } from '~/repositories/user.repository.js';
 import { CreateResponseSchema, NekoError } from '~/services/exception.service.js';
 import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, RequestHeaders, SendResponse } from '~/utils/http-utils.js';
 
 
 
@@ -53,6 +53,7 @@ registry.registerPath({
   tags: ['User Router'],
   request: {
     params: RequestParamsSchema.required(),
+    headers: RequestHeaders(['api_key', 'auth']),
     body: {
       content: {
         'application/json': {

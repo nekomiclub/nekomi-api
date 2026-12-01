@@ -4,7 +4,7 @@ import { AnimeRepositoryClass } from '~/repositories/anime.repository.js';
 import { CreateResponseSchema } from '~/services/exception.service.js';
 import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, RequestHeaders, SendResponse } from '~/utils/http-utils.js';
 
 import { AnimeGetEpisodes, AnimeGetEpisodesSchema } from './_utils.js';
 
@@ -27,6 +27,7 @@ registry.registerPath({
   tags: ['Anime Router'],
   request: {
     params: RequestParamsSchema,
+    headers: RequestHeaders(['api_key'])
   },
   responses: {
     200: {

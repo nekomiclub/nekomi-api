@@ -9,7 +9,7 @@ import { CreateResponseSchema, NekoError } from '~/services/exception.service.js
 import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isRequesterAccountOwner, isRequesterAdmin } from '~/utils/auth-utils.js';
-import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, RequestHeaders, SendResponse } from '~/utils/http-utils.js';
 import parseUserLibs from '~/utils/parse-user-libs.js';
 
 
@@ -35,7 +35,8 @@ registry.registerPath({
   summary: 'Get user by query lib by id',
   tags: ['User Router'],
   request: {
-    params: RequestParamsSchema
+    params: RequestParamsSchema,
+    headers: RequestHeaders(['api_key', 'weak_auth'])
   },
   responses: {
     200: {

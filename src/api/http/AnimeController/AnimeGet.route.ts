@@ -11,7 +11,7 @@ import DTS from '~/services/dts.service.js';
 import { CreateResponseSchema } from '~/services/exception.service.js';
 import { registry } from '~/services/openapi/registry.js';
 import { isEligible, isRequesterAPIValid } from '~/utils/auth-utils.js';
-import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, RequestHeaders, SendResponse } from '~/utils/http-utils.js';
 import { stripMarkdown } from '~/utils/utils.js';
 
 import { AnimeGetEpisodes, AnimeGetEpisodesSchema } from './_utils.js';
@@ -62,6 +62,7 @@ registry.registerPath({
   request: {
     params: RequestParamsSchema,
     query: RequestQuerySchema,
+    headers: RequestHeaders(['weak_api_key', 'weak_auth'])
   },
   responses: {
     200: {

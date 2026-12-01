@@ -1,7 +1,7 @@
 import axios from 'axios';
 import express from 'express';
 import { IncomingHttpHeaders } from 'http';
-import z, { ZodType } from 'zod';
+import z, { ZodObject, ZodType } from 'zod';
 
 import conf, { isProduction } from '~/conf.js';
 import { HandleRequestError, NekoError } from '~/services/exception.service.js';
@@ -50,15 +50,9 @@ export function HandleMiddleware(callback: (req: express.Request, res: express.R
 
 
 
-/** 
- * Get request IP from HTTP headers
- */
-export function getRequestIP(headers: IncomingHttpHeaders): string {
-  return (
-    headers['cf-connecting-ip'] ?? headers['CF-Connecting-IP']
-    ?? headers['x-forwarded-for'] ?? headers['X-Forwarded-For']
-    ?? '0.0.0.0'
-  ) as string;
+/** Get request IP from HTTP headers */
+export function getRequestIP(headers: IncomingHttpHeaders): string | undefined {
+  return headers['x-client-ip']?.[0] ?? headers['cf-connecting-ip']?.[0] ?? headers['x-forwarded-for']?.[0] ?? undefined;
 }
 
 
@@ -116,6 +110,18 @@ export const $http = axios.create({
 
 /** Send typed response */
 export const SendResponse = <T extends ZodType>(payload: z.infer<T>, schema: T) => payload;
+
+
+
+type RequestHeadersGlobalType = 'api_key' | 'weak_api_key' | 'auth' | 'weak_auth'
+
+/** OpenAPI request headers */
+export const RequestHeaders = (globals?: RequestHeadersGlobalType[], extend?: ZodObject) => z.object({
+  ...(globals?.includes('api_key') && { 'X-API-KEY': z.string().describe('API key') }),
+  ...(globals?.includes('weak_api_key') && { 'X-API-KEY': z.string().optional().describe('Optional API key') }),
+  ...(globals?.includes('auth') && { 'Authorization': z.string().describe('Bearer xxx') }),
+  ...(globals?.includes('weak_auth') && { 'Authorization': z.string().optional().describe('Optional Bearer xxx') }),
+});
 
 
 

@@ -7,7 +7,7 @@ import DTS from '~/services/dts.service.js';
 import { CreateResponseSchema } from '~/services/exception.service.js';
 import { Middleware } from '~/services/middleware.service.js';
 import { registry } from '~/services/openapi/registry.js';
-import { EndpointMiddlewares, HandleRequest, SendResponse } from '~/utils/http-utils.js';
+import { EndpointMiddlewares, HandleRequest, RequestHeaders, SendResponse } from '~/utils/http-utils.js';
 
 
 
@@ -25,7 +25,8 @@ registry.registerPath({
   summary: 'Get continue watch',
   tags: ['Anime Router'],
   request: {
-    query: RequestQuerySchema
+    query: RequestQuerySchema,
+    headers: RequestHeaders(['api_key'])
   },
   responses: {
     200: {
