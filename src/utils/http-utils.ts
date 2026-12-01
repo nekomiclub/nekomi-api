@@ -50,15 +50,9 @@ export function HandleMiddleware(callback: (req: express.Request, res: express.R
 
 
 
-/** 
- * Get request IP from HTTP headers
- */
-export function getRequestIP(headers: IncomingHttpHeaders): string {
-  return (
-    headers['cf-connecting-ip'] ?? headers['CF-Connecting-IP']
-    ?? headers['x-forwarded-for'] ?? headers['X-Forwarded-For']
-    ?? '0.0.0.0'
-  ) as string;
+/** Get request IP from HTTP headers */
+export function getRequestIP(headers: IncomingHttpHeaders): string | undefined {
+  return headers['x-client-ip']?.[0] ?? headers['cf-connecting-ip']?.[0] ?? headers['x-forwarded-for']?.[0] ?? undefined;
 }
 
 

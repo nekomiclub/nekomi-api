@@ -77,7 +77,7 @@ const endpoint = HandleRequest(async (req, res) => {
       results
     }
   }, ResponseSchema));
-}, { middlewares: ['checkAPIKey'] });
+});
 
 
 

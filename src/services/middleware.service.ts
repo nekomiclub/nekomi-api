@@ -43,7 +43,7 @@ class MiddlewareClass {
 
   /** Trace request middleware */
   TraceRequest = () => HandleMiddleware(async (req, res) => {
-    const ip = getRequestIP(req.headers);
+    const ip = getRequestIP(req.headers) ?? req.ip;
 
     // Supress healthcheck & docs logging
     if (req.url.match('/healthcheck') || req.url.includes('/docs')) return;
@@ -52,7 +52,7 @@ class MiddlewareClass {
       middlewaresPassed: []
     };
 
-    Logger.http(`[Request/${ip}]: ${req.method} ${req.url}`);
+    Logger.http(`[Request/${ip ?? 'unknown'}]: ${req.method} ${req.url}`);
   });
 
 
